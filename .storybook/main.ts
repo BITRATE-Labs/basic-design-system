@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { StorybookConfig } from "@storybook/react-vite";
+import remarkGfm from "remark-gfm";
 
 // One Google Fonts stylesheet per font a brand marks with a css2 family spec in
 // $extensions["com.bitrate-labs.google-fonts"] (for example "Inter:wght@100..900").
@@ -30,7 +31,15 @@ function brandFontLinks(): string {
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
-  addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-themes"],
+  addons: [
+    // Storybook MDX has no GitHub-style tables without remark-gfm.
+    {
+      name: "@storybook/addon-docs",
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
+    "@storybook/addon-a11y",
+    "@storybook/addon-themes",
+  ],
   framework: "@storybook/react-vite",
   // The props tables on the docs pages. The default react-docgen cannot follow the Base UI
   // prop types the stock components spread, so most tables came out empty. Keep the
