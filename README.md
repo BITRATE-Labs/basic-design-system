@@ -17,6 +17,7 @@ Stock shadcn structure, with these decisions shared by every product:
 - **Wash:** hover and highlight are a faint tint of the brand's primary with the normal text colour.
 - **Touch:** icon buttons and other small controls get 44px targets on coarse pointers.
 - **Surfaces:** per brand. Flat stock surfaces by default; perkcord uses lit-edge glass. Storybook **Foundations / Surfaces**.
+- **Control size:** per brand. Stock sizes (32px buttons and fields) by default; perkcord draws them at Perkcord's 44px.
 - **Selection:** the weighted segmented control and the sliding tabs.
 - **Lists:** drasil's one-surface ruled list on the stock Item (`<ItemGroup data-variant="ruled">`); tables stay stock. Storybook **Components / Item**.
 
@@ -51,7 +52,7 @@ cd ../my-product && npx shadcn@latest add ../built/combobox.json
 
 The script rewrites the tag-pinned same-repo dependencies to the built files, as paths relative to the product's directory: the CLI cannot resolve a local dependency given as an absolute Windows path ("unknown scheme").
 
-Items: `utils`, `button`, `input`, `label`, `separator`, `field`, `dialog`, `dropdown-menu`, `tabs`, `sliding-tabs`, `segmented-control`, `kbd`, `tooltip`, `popover`, `textarea`, `select`, `checkbox`, `switch`, `radio-group`, `input-group`, `combobox`, `alert`, `sonner` (toasts), `skeleton`, `spinner`, `empty`, `badge`, `progress`, `card`, `avatar`, `table`, `item`, `scroll-area`, `sheet`, `alert-dialog`, `direction`, `use-dirty-dismiss`.
+Items: `utils`, `button`, `input`, `label`, `separator`, `field`, `dialog`, `dropdown-menu`, `tabs`, `sliding-tabs`, `segmented-control`, `kbd`, `tooltip`, `popover`, `textarea`, `select`, `checkbox`, `switch`, `radio-group`, `input-group`, `combobox`, `alert`, `sonner` (toasts), `skeleton`, `spinner`, `empty`, `badge`, `progress`, `card`, `avatar`, `table`, `item`, `scroll-area`, `sheet`, `alert-dialog`, `direction`, `accordion`, `collapsible`, `slider`, `use-dirty-dismiss`.
 
 UI SDK items: `sdk-agent`, `sdk-command`, `sdk-calendar`, `sdk-date-picker`, `sdk-otp-input`, `sdk-token-input` (see UI SDK below).
 
@@ -157,7 +158,7 @@ When you want to compare options for a component, an agent adds them as lab stor
 
 ## Adding a brand
 
-Add `brands/<name>.tokens.json` and run `npm run build:tokens`. The build picks up every file in `brands/` and writes `dist/brands/<name>.css` (scoped to `[data-brand="<name>"]`, dark under `.dark`) and `dist/brands/<name>.js` with its `.d.ts`. Copy `brands/basic.tokens.json` for the shape: `color.light` and `color.dark` give a value for every role in `tokens/roles.tokens.json`, plus `font.sans`, `font.display`, `font.mono` and `radius`. A missing role fails the build. To load a font from Google Fonts in Storybook, give it `"$extensions": { "com.bitrate-labs.google-fonts": "<css2 family spec>" }`, for example `"Inter:wght@100..900"`; fonts without one use their fallback stack. An optional `surface` block turns on Perkcord's glass surfaces for the brand (see `brands/perkcord.tokens.json` and Storybook **Foundations / Surfaces**). `npm test` checks WCAG AA contrast for every role and `-foreground` pair and for roles the components use as text; a real product colour that falls short goes in the commented allowlist in `tests/tokens.test.ts`.
+Add `brands/<name>.tokens.json` and run `npm run build:tokens`. The build picks up every file in `brands/` and writes `dist/brands/<name>.css` (scoped to `[data-brand="<name>"]`, dark under `.dark`) and `dist/brands/<name>.js` with its `.d.ts`. Copy `brands/basic.tokens.json` for the shape: `color.light` and `color.dark` give a value for every role in `tokens/roles.tokens.json`, plus `font.sans`, `font.display`, `font.mono` and `radius`. A missing role fails the build. To load a font from Google Fonts in Storybook, give it `"$extensions": { "com.bitrate-labs.google-fonts": "<css2 family spec>" }`, for example `"Inter:wght@100..900"`; fonts without one use their fallback stack. An optional `surface` block turns on Perkcord's glass surfaces for the brand (see `brands/perkcord.tokens.json` and Storybook **Foundations / Surfaces**), and an optional `control` block sets the brand's control heights and padding (perkcord's is the example; `AGENTS.md`, Control size). `npm test` checks WCAG AA contrast for every role and `-foreground` pair and for roles the components use as text; a real product colour that falls short goes in the commented allowlist in `tests/tokens.test.ts`.
 
 ## License
 

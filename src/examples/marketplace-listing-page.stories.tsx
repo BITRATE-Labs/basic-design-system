@@ -6,6 +6,9 @@
  * results page (heading, search and sort toolbar, applied filters, filter rail, listing card
  * grid, end of results) on the perkcord glass brand and its backdrop. All content is invented.
  *
+ * Controls use the default sizes, which the perkcord brand's control size makes 44px (Perkcord's
+ * min-h-11). Filter rows keep the product's 32px with h-auto min-h-8.
+ *
  * The page lays out from its own width with container queries (@5xl is the product's lg,
  * 1024px; @3xl its md; @7xl its xl), so the Narrow story is a phone layout at any viewport.
  *
@@ -15,14 +18,14 @@
  * - Phone bottom navigation bar (five destinations, the centred Post item).
  * - Listing card: photo area, two-line title, price line, seller line with rating.
  * - Price display (amount, "Open to trades", parts-only line) and the star rating figure.
- * - Collapsible filter section (no Accordion or Collapsible in the system; native <details>).
  * - Single-choice category list with a selected row.
- * - Price range: the product's two-thumb slider has no shared equivalent; two inputs here.
+ * - Price labels under the range slider's thumbs (the product also draws a price chart there).
  * - Removable applied-filter chip.
  * - Inline separator dot and plain text links in the results heading.
  * - Photo placeholders (inline SVG shapes).
  * Where a shared component looked wrong next to the original:
- * - Button and Input stop at 36px and 32px; the product's controls are 44px (min-h-11).
+ * - The stock Slider names both thumbs from one label; the product names them minimum and
+ *   maximum.
  * - SlidingNavLink has fixed padding; the product sets each link's track width.
  * - Spinner stands in for the product's three bouncing dots over loading results.
  */
@@ -37,8 +40,14 @@ import {
   UserIcon,
   XIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "cn";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -74,6 +83,7 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Slider } from "@/components/ui/slider";
 import { SlidingNav, SlidingNavLink } from "@/components/ui/sliding-tabs";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -207,7 +217,7 @@ function CommunityHeader() {
         <div className="min-w-0 @5xl:w-full @5xl:max-w-64 @5xl:min-w-28">
           <Button
             variant="outline"
-            size="icon-lg"
+            size="icon"
             aria-label="Search the site"
             className="@5xl:hidden"
           >
@@ -215,7 +225,6 @@ function CommunityHeader() {
           </Button>
           <Button
             variant="outline"
-            size="lg"
             className="hidden w-full justify-start text-muted-foreground @5xl:inline-flex"
           >
             <SearchIcon />
@@ -225,7 +234,7 @@ function CommunityHeader() {
         </div>
         <Sheet>
           <SheetTrigger
-            render={<Button variant="outline" size="icon-lg" className="@5xl:hidden" />}
+            render={<Button variant="outline" size="icon" className="@5xl:hidden" />}
             aria-label="Open community menu"
           >
             <MenuIcon />
@@ -236,7 +245,7 @@ function CommunityHeader() {
             </SheetHeader>
             <nav aria-label="Community" className="grid gap-1 px-4">
               {siteTabs.map((tab) => (
-                <a key={tab} href="#" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+                <a key={tab} href="#" className={buttonVariants({ variant: "ghost" })}>
                   {tab}
                 </a>
               ))}
@@ -264,17 +273,17 @@ function CommunityHeader() {
           <a
             href="#"
             aria-label="Messages"
-            className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
             <MailIcon />
           </a>
-          <a href="#" className={buttonVariants({ size: "lg" })}>
+          <a href="#" className={buttonVariants()}>
             <PlusIcon data-icon="inline-start" />
             Post item
           </a>
         </nav>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" size="lg" />}>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
             <Avatar size="sm">
               <AvatarFallback>SM</AvatarFallback>
             </Avatar>
@@ -385,7 +394,7 @@ function Toolbar() {
         className="flex w-full max-w-[520px] min-w-0 gap-2 @5xl:flex-1"
         onSubmit={(event) => event.preventDefault()}
       >
-        <InputGroup className="h-9 flex-1">
+        <InputGroup className="flex-1">
           <InputGroupInput
             type="search"
             aria-label="Search gear"
@@ -396,7 +405,7 @@ function Toolbar() {
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <Button type="submit" size="lg" aria-label="Search">
+        <Button type="submit" aria-label="Search">
           <SearchIcon className="@5xl:hidden" />
           <span className="hidden px-3 @5xl:inline">Search</span>
         </Button>
@@ -416,14 +425,14 @@ function Toolbar() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Button variant="outline" size="lg" className="@5xl:hidden">
+        <Button variant="outline" className="@5xl:hidden">
           Filters
         </Button>
       </div>
       <a
         href="#"
         className={cn(
-          buttonVariants({ variant: "outline", size: "lg" }),
+          buttonVariants({ variant: "outline" }),
           "hidden @5xl:ml-auto @5xl:inline-flex",
         )}
       >
@@ -453,22 +462,14 @@ function AppliedFilters() {
 
 // ---- Filter rail ---------------------------------------------------------------------------
 
-// Gap: collapsible filter section.
 function FilterSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details
-      open
-      className="group/filter min-w-0 border-b border-border/60 pb-3 last:border-b-0 last:pb-0"
-    >
-      <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 rounded-sm text-[13px] font-semibold text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+    <AccordionItem value={title} className="min-w-0 border-border/60">
+      <AccordionTrigger className="min-h-8 items-center py-1 text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:no-underline">
         {title}
-        <ChevronDownIcon
-          aria-hidden="true"
-          className="size-4 transition-transform group-open/filter:rotate-180 motion-reduce:transition-none"
-        />
-      </summary>
-      <div className="min-w-0 pt-1">{children}</div>
-    </details>
+      </AccordionTrigger>
+      <AccordionContent className="min-w-0 pt-1 pb-3">{children}</AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -487,11 +488,62 @@ function CheckRows({ name, options }: { name: string; options: [string, boolean]
 
 const categories = ["All categories", "Lighting", "Furniture", "Kitchen", "Outdoor"];
 
+// The two-thumb range with Perkcord's minimum and maximum fields under it. The fields hold what
+// was typed and the thumbs follow; an empty maximum is the top of the range.
+const PRICE_TOP = 200;
+const toPrice = (text: string, empty: number) =>
+  text.trim() === "" ? empty : Math.min(PRICE_TOP, Math.max(0, Number(text) || 0));
+
+function PriceFilter() {
+  const [ends, setEnds] = useState(["", ""]);
+  const high = toPrice(ends[1], PRICE_TOP);
+  const low = Math.min(toPrice(ends[0], 0), high);
+  return (
+    <div className="grid min-w-0 gap-3">
+      <Slider
+        aria-label="Price"
+        min={0}
+        max={PRICE_TOP}
+        value={[low, high]}
+        onValueChange={(value) =>
+          setEnds((value as number[]).map((v, i) => (v === (i ? PRICE_TOP : 0) ? "" : String(v))))
+        }
+        className="pt-2"
+      />
+      <p aria-hidden="true" className="flex justify-between text-xs font-semibold tabular-nums">
+        <span>${low}</span>
+        <span>
+          ${high}
+          {ends[1] ? "" : "+"}
+        </span>
+      </p>
+      {["Minimum", "Maximum"].map((end, index) => (
+        <div key={end} className="grid gap-1.5">
+          <Label htmlFor={`price-${end}`}>{end} price (USD)</Label>
+          <Input
+            id={`price-${end}`}
+            inputMode="numeric"
+            placeholder={index ? "No maximum" : "0"}
+            value={ends[index]}
+            onChange={(event) =>
+              setEnds(index ? [ends[0], event.target.value] : [event.target.value, ends[1]])
+            }
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function FilterRail() {
   return (
     <aside aria-label="Listing filters" className="sticky top-4 hidden self-start @5xl:block">
       <Card className="max-h-[calc(100dvh-2rem)] gap-0 py-0">
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        <Accordion
+          multiple
+          defaultValue={["Listing type", "Options", "Category", "Price", "Condition"]}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-2"
+        >
           <FilterSection title="Listing type">
             <CheckRows
               name="Listing type"
@@ -519,7 +571,7 @@ function FilterRail() {
                   key={category}
                   variant="ghost"
                   aria-pressed={category === "Lighting"}
-                  className="justify-start font-normal aria-pressed:bg-primary/10 aria-pressed:font-semibold aria-pressed:text-primary"
+                  className="h-auto min-h-8 justify-start px-2 font-normal aria-pressed:bg-primary/10 aria-pressed:font-semibold aria-pressed:text-primary"
                 >
                   {category}
                 </Button>
@@ -527,11 +579,7 @@ function FilterRail() {
             </div>
           </FilterSection>
           <FilterSection title="Price">
-            {/* Gap: the product's two-thumb price slider. */}
-            <div className="grid grid-cols-2 gap-2">
-              <Input aria-label="Minimum price" placeholder="Min" inputMode="numeric" />
-              <Input aria-label="Maximum price" placeholder="Max" inputMode="numeric" />
-            </div>
+            <PriceFilter />
           </FilterSection>
           <FilterSection title="Condition">
             <CheckRows
@@ -546,11 +594,9 @@ function FilterRail() {
               ]}
             />
           </FilterSection>
-        </div>
+        </Accordion>
         <div className="flex shrink-0 border-t border-border p-4">
-          <Button variant="outline" size="lg">
-            Clear filters
-          </Button>
+          <Button variant="outline">Clear filters</Button>
         </div>
       </Card>
     </aside>
@@ -810,7 +856,7 @@ function EmptyResults() {
         <EmptyDescription>Filters on: {appliedFilters.join(", ")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button size="lg">Clear filters</Button>
+        <Button>Clear filters</Button>
         <div className="flex flex-wrap justify-center gap-x-4">
           <a href="#" className={cn(textLink, "min-h-11")}>
             Get an alert when one is listed

@@ -284,6 +284,18 @@ describe("surfaces", () => {
       expect(theme).not.toContain(`[data-brand="${flat}"]`);
   });
 
+  // Control size (AGENTS.md): only perkcord has a control block; every other brand keeps stock.
+  it("writes --control-* values only for perkcord and scopes the control rules to it", () => {
+    for (const brand of brands) {
+      const css = readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8");
+      expect(css.includes("--control-height: 2.75rem;"), brand).toBe(brand === "perkcord");
+    }
+    const theme = readFileSync(path.join(root, "dist/theme.css"), "utf8");
+    expect(theme).toContain("@layer controls");
+    expect(theme).not.toContain('[data-control-size="custom"]');
+    expect(theme).toContain(':where([data-brand="perkcord"]) .group\\/button.h-8');
+  });
+
   it("keeps the opaque fallbacks", () => {
     const theme = readFileSync(path.join(root, "dist/theme.css"), "utf8");
     expect(theme).toContain("(not (prefers-reduced-transparency: reduce))");

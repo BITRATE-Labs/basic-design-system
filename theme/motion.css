@@ -9,6 +9,7 @@
  *   dialog and alert dialog, with overlay      in: base, emphasised; out: fast, standard
  *   sheet, with overlay                        in: slow, emphasised; out: base, standard
  *   toast                                      in: slow, emphasised; out: fast, standard
+ *   accordion (and collapsible) panel          open and close: base, standard
  * The stock keyframe shapes (fade, 95% zoom, 8px slide) are unchanged.
  */
 
@@ -27,6 +28,13 @@
     [data-slot="tooltip-content"]
   ) {
     --tw-animation-duration: var(--duration-fast);
+    --tw-ease: var(--ease-standard);
+  }
+
+  /* Accordion panels (and a collapsible panel given animate-collapsible-down/-up) open and
+     close on the base step: they move page content, so they take longer than a popup. */
+  :where([data-slot="accordion-content"], [data-slot="collapsible-content"]) {
+    --tw-animation-duration: var(--duration-base);
     --tw-ease: var(--ease-standard);
   }
 

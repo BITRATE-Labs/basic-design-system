@@ -245,6 +245,17 @@
     "$type": "dimension",
     "$value": "0.5rem"
   },
+  "control": {
+    "$description": "Perkcord's control sizes: 44px buttons and fields (min-h-11 across the product), 16px button padding (.button px-4) and 12px field padding (.input px-3). The smaller steps are the product's 36px media and 32px toolbar icon buttons, and lg is one 4px step above default, so the scale keeps stock's order (xs < sm < default < lg). Values are CSS, written into dist/brands/perkcord.css as --control-* properties; scripts/build-tokens.mjs lists the keys and scripts/control-size.css applies them.",
+    "height-xs": { "$value": "2rem" },
+    "height-sm": { "$value": "2.25rem" },
+    "height": { "$value": "2.75rem" },
+    "height-lg": { "$value": "3rem" },
+    "padding-xs": { "$value": "0.625rem" },
+    "padding-sm": { "$value": "0.75rem" },
+    "padding": { "$value": "1rem" },
+    "padding-field": { "$value": "0.75rem" }
+  },
   "surface": {
     "$description": "Perkcord lit-edge glass (glass-panel.module.css and dropdown-menu.module.css in the product). Values are CSS, written into dist/brands/perkcord.css as --surface-* properties; scripts/build-tokens.mjs lists the keys. The backdrop is the product's community scene with synthetic art in place of its images (inline SVG: drawn clouds in light, a star field at the product's 0.57 in dark, a ridge and two pine rows at the product's forest opacity, 0.16 light and 0.36 dark, 45vh tall) under the scrim. The blur needs that detail behind it to read as glass.",
     "style": {

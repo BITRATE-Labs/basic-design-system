@@ -184,8 +184,11 @@
   [data-slot="dropdown-menu-sub-trigger"],
   [data-slot="select-item"],
   [data-slot="calendar-day"],
-  [data-slot="token-input-editor"]
+  [data-slot="token-input-editor"],
+  [data-slot="accordion-trigger"],
+  [data-slot="collapsible-trigger"]
 ):focus-visible,
+[data-slot="slider-thumb"]:has(:focus-visible),
 [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
 [data-slot="date-picker-group"]:has([data-slot="date-picker-input"]:focus-visible),
 [data-slot="otp-input-slot"][data-active],
@@ -246,6 +249,12 @@
   outline: none;
 }
 
+/* The slider's focus sits on the range input inside its thumb; the outline goes on the
+   round thumb, which also drops stock's translucent hover and active halo while focused. */
+[data-slot="slider-thumb"]:has(:focus-visible) {
+  --tw-ring-shadow: 0 0 #0000;
+}
+
 @media (prefers-contrast: more) {
   :root {
     --focus-ring-width: 3px;
@@ -257,6 +266,18 @@
 @media (forced-colors: active) {
   :root {
     --focus-ring-color: Highlight;
+  }
+}
+
+/* Forced colours drop the slider's track and range fills; the track gets an edge and the
+   range the system highlight, so the chosen span still shows. */
+@media (forced-colors: active) {
+  [data-slot="slider-track"] {
+    border: 1px solid CanvasText;
+  }
+  [data-slot="slider-range"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
   }
 }
 
@@ -300,6 +321,11 @@
   [data-slot="switch"]::after {
     inset-block: min(-0.5rem, calc((100% - var(--touch-target-min)) / 2));
   }
+  /* The slider thumb already widens its hit area with ::after (-0.5rem); it grows to 44px
+     square. Two range thumbs closer than that share the overlap, where the later one wins. */
+  [data-slot="slider-thumb"]::after {
+    inset: min(-0.5rem, calc((100% - var(--touch-target-min)) / 2));
+  }
   /* A segmented control's radio already covers its whole segment; a wider hit area would
      reach into the next segment, so only the small size grows, and only in height. */
   [data-slot="segmented-control-segment"] > [data-slot="radio-group-item"]::after {
@@ -322,7 +348,8 @@
     [data-slot="dropdown-menu-radio-item"],
     [data-slot="dropdown-menu-sub-trigger"],
     [data-slot="select-item"],
-    [data-slot="combobox-item"]
+    [data-slot="combobox-item"],
+    [data-slot="accordion-trigger"]
   ) {
     min-height: var(--touch-target-min);
   }

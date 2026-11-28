@@ -25,6 +25,8 @@
 //
 // Surfaces: an optional "surface" block per brand (see the Surfaces section below) adds
 // --surface-* properties to that brand's CSS and the glass rules to dist/theme.css.
+// Control size: an optional "control" block does the same with --control-* properties and
+// scripts/control-size.css (see the Control size section below).
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import Color from "colorjs.io";
@@ -85,7 +87,7 @@ async function buildBrand(name) {
       shared: roles.filter((t) => t.path[0] !== "color"),
     };
   }
-  return { name, ...modes, surface: surfaceOf(name, file) };
+  return { name, ...modes, surface: surfaceOf(name, file), control: controlOf(name, file) };
 }
 
 // MUI and other JS colour helpers do not parse oklch, so JS outputs get sRGB:
@@ -210,6 +212,39 @@ async function surfaceTheme(glassBrands) {
   return "\n" + css.replaceAll('[data-surface="glass"]', scope);
 }
 // ---- End surfaces ------------------------------------------------------------------------
+// ---- Control size ------------------------------------------------------------------------
+// A brand file may add "control": { "<key>": { "$value": "<length>" }, ... } with every key
+// below. No block keeps the stock sizes (32px default). Each value is written as
+// --control-<key> into the brand's light block (sizes do not change with the mode), and
+// scripts/control-size.css (the rules that use them) goes into dist/theme.css scoped to those
+// brands.
+const CONTROL_KEYS = [
+  "height-xs",
+  "height-sm",
+  "height",
+  "height-lg",
+  "padding-xs",
+  "padding-sm",
+  "padding",
+  "padding-field",
+];
+
+function controlOf(name, file) {
+  if (!file.control) return null;
+  return CONTROL_KEYS.map((key) => {
+    const value = file.control[key]?.$value;
+    if (typeof value !== "string") throw new Error(`brands/${name}: missing control.${key}`);
+    return `  --control-${key}: ${value};`;
+  }).join("\n");
+}
+
+async function controlTheme(sizedBrands) {
+  if (!sizedBrands.length) return "";
+  const scope = sizedBrands.map((n) => `[data-brand="${n}"]`).join(", ");
+  const css = await readFile(path.join(root, "scripts/control-size.css"), "utf8");
+  return "\n" + css.replaceAll('[data-control-size="custom"]', scope);
+}
+// ---- End control size --------------------------------------------------------------------
 
 async function main() {
   await rm(dist, { recursive: true, force: true });
@@ -230,7 +265,10 @@ async function main() {
     await writeFile(
       path.join(dist, "brands", `${b.name}.css`),
       header +
-        withSurface(block(sel, [...b.light.colors, ...b.light.shared]), b.surface?.light) +
+        withSurface(
+          withSurface(block(sel, [...b.light.colors, ...b.light.shared]), b.surface?.light),
+          b.control,
+        ) +
         withSurface(block(`${sel}.dark,\n.dark ${sel}`, b.dark.colors), b.surface?.dark),
     );
     await writeModule(path.join(dist, "brands", b.name), { default: brandValue(b) });
@@ -268,7 +306,8 @@ async function main() {
       `@theme inline {\n${[...themeLines(roleNames), ...scaleTheme].join("\n")}\n}\n` +
       "\n" +
       (await motionCss()) +
-      (await surfaceTheme(brands.filter((b) => b.surface).map((b) => b.name))),
+      (await surfaceTheme(brands.filter((b) => b.surface).map((b) => b.name))) +
+      (await controlTheme(brands.filter((b) => b.control).map((b) => b.name))),
   );
 
   // Theme CSS: every tokens/css/*.css file, in name order, appended to dist/theme.css as

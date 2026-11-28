@@ -1,0 +1,124 @@
+/* ---- Control size -------------------------------------------------------------------------
+ * Per-brand control heights and padding for brands whose brand file has a "control" block
+ * (perkcord: 44px default). scripts/build-tokens.mjs copies this block into dist/theme.css and
+ * replaces every :where([data-control-size="custom"]) with those brands' [data-brand]
+ * selectors; with no such brand it is left out. The --control-* values come from the brand CSS.
+ * Brands without the block keep stock sizes: nothing here matches them.
+ *
+ * Each rule also names the stock size class it replaces (h-8, size-8, px-2.5). The stock
+ * components merge className with `cn`, which drops that class when a product passes its own
+ * height or padding (h-12, size-10, px-4), so a product override still wins without
+ * !important. The rules sit in the "controls" layer, declared after Tailwind's layers, so they
+ * beat the stock utilities. The select trigger's height is a data-[size] variant that cn does
+ * not merge away; a product sets a different one there with !h-*.
+ *
+ * The scale: xs, sm, default and lg buttons (and icon-xs to icon-lg squares) take
+ * --control-height-xs, -sm, (default) and -lg; fields take the default height. The coarse-
+ * pointer 44px hit area (tokens/css/colour-focus-touch.css) still applies to smaller sizes.
+ */
+@layer controls {
+  /* Buttons, and buttonVariants() used as a className on a link or a trigger. */
+  :where([data-control-size="custom"]) .group\/button.h-6 {
+    --control-pad: var(--control-padding-xs);
+    height: var(--control-height-xs);
+  }
+  :where([data-control-size="custom"]) .group\/button.h-7 {
+    --control-pad: var(--control-padding-sm);
+    height: var(--control-height-sm);
+  }
+  :where([data-control-size="custom"]) .group\/button.h-8 {
+    --control-pad: var(--control-padding);
+    height: var(--control-height);
+  }
+  :where([data-control-size="custom"]) .group\/button.h-9 {
+    --control-pad: var(--control-padding);
+    height: var(--control-height-lg);
+  }
+
+  :where([data-control-size="custom"]) .group\/button:is(.h-6.px-2, :is(.h-7, .h-8, .h-9).px-2\.5) {
+    padding-inline: var(--control-pad);
+  }
+  /* Stock takes 2px to 4px off the side an inline icon sits on; 4px here. */
+  :where([data-control-size="custom"])
+    .group\/button:is(.h-6.px-2, :is(.h-7, .h-8, .h-9).px-2\.5):has([data-icon="inline-start"]) {
+    padding-inline-start: calc(var(--control-pad) - 0.25rem);
+  }
+  :where([data-control-size="custom"])
+    .group\/button:is(.h-6.px-2, :is(.h-7, .h-8, .h-9).px-2\.5):has([data-icon="inline-end"]) {
+    padding-inline-end: calc(var(--control-pad) - 0.25rem);
+  }
+
+  /* Stock shrinks the glyph to 12px and 14px in the xs and sm sizes; at these heights it keeps
+     16px, as Perkcord's icon buttons do. */
+  :where([data-control-size="custom"])
+    .group\/button:is(.h-6, .h-7, .size-6, .size-7)
+    svg:not([class*="size-"]) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  :where([data-control-size="custom"]) .group\/button.size-6 {
+    width: var(--control-height-xs);
+    height: var(--control-height-xs);
+  }
+  :where([data-control-size="custom"]) .group\/button.size-7 {
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+  }
+  :where([data-control-size="custom"]) .group\/button.size-8 {
+    width: var(--control-height);
+    height: var(--control-height);
+  }
+  :where([data-control-size="custom"]) .group\/button.size-9 {
+    width: var(--control-height-lg);
+    height: var(--control-height-lg);
+  }
+
+  /* Fields. A search box inside a combobox popup keeps the stock height, like the popup's
+     rows. */
+  :where([data-control-size="custom"])
+    :is(
+      [data-slot="input"],
+      [data-slot="input-group"]:not([data-slot="combobox-content"] *),
+      [data-slot="date-picker-group"]
+    ).h-8,
+  :where([data-control-size="custom"]) [data-slot="select-trigger"][data-size="default"] {
+    height: var(--control-height);
+  }
+  :where([data-control-size="custom"]) [data-slot="select-trigger"][data-size="sm"] {
+    height: var(--control-height-sm);
+  }
+  :where([data-control-size="custom"]) [data-slot="combobox-chips"].min-h-8 {
+    min-height: var(--control-height);
+  }
+  /* The field inside an input group fills it, so the whole height takes the click. */
+  :where([data-control-size="custom"])
+    [data-slot="input-group"]
+    > [data-slot="input-group-control"].h-8 {
+    height: 100%;
+  }
+
+  :where([data-control-size="custom"])
+    :is(
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-slot="date-picker-input"],
+      [data-slot="token-input-editor"]
+    ).px-2\.5 {
+    padding-inline: var(--control-padding-field);
+  }
+  :where([data-control-size="custom"]) [data-slot="select-trigger"].pl-2\.5.pr-2 {
+    padding-inline: var(--control-padding-field);
+  }
+
+  /* One-time-code slots are square at the field height. */
+  :where([data-control-size="custom"]) [data-slot="otp-input-slot"].size-8 {
+    width: var(--control-height);
+    height: var(--control-height);
+  }
+
+  /* The segmented control's default is already 44px; the small one takes the sm height. */
+  :where([data-control-size="custom"]) [data-slot="segmented-control-label"].min-h-7 {
+    min-height: var(--control-height-sm);
+  }
+}
