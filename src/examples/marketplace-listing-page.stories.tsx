@@ -19,13 +19,10 @@
  * - Listing card: photo area, two-line title, price line, seller line with rating.
  * - Price display (amount, "Open to trades", parts-only line) and the star rating figure.
  * - Single-choice category list with a selected row.
- * - Price labels under the range slider's thumbs (the product also draws a price chart there).
  * - Removable applied-filter chip.
  * - Inline separator dot and plain text links in the results heading.
  * - Photo placeholders (inline SVG shapes).
  * Where a shared component looked wrong next to the original:
- * - The stock Slider names both thumbs from one label; the product names them minimum and
- *   maximum.
  * - SlidingNavLink has fixed padding; the product sets each link's track width.
  * - Spinner stands in for the product's three bouncing dots over loading results.
  */
@@ -489,19 +486,25 @@ function CheckRows({ name, options }: { name: string; options: [string, boolean]
 const categories = ["All categories", "Lighting", "Furniture", "Kitchen", "Outdoor"];
 
 // The two-thumb range with Perkcord's minimum and maximum fields under it. The fields hold what
-// was typed and the thumbs follow; an empty maximum is the top of the range.
+// was typed and the thumbs follow; an empty maximum is the top of the range. Each thumb has its
+// own name, and the value labels under the thumbs are the Slider docs' composition: a line
+// placed from the values (6px is half the stock 12px thumb, which edge alignment insets).
 const PRICE_TOP = 200;
 const toPrice = (text: string, empty: number) =>
   text.trim() === "" ? empty : Math.min(PRICE_TOP, Math.max(0, Number(text) || 0));
+const thumbNames = ["Minimum price", "Maximum price"];
 
 function PriceFilter() {
   const [ends, setEnds] = useState(["", ""]);
   const high = toPrice(ends[1], PRICE_TOP);
   const low = Math.min(toPrice(ends[0], 0), high);
+  const close = (high - low) / PRICE_TOP < 0.25;
   return (
     <div className="grid min-w-0 gap-3">
       <Slider
         aria-label="Price"
+        getAriaLabel={(index) => thumbNames[index]}
+        format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
         min={0}
         max={PRICE_TOP}
         value={[low, high]}
@@ -510,13 +513,25 @@ function PriceFilter() {
         }
         className="pt-2"
       />
-      <p aria-hidden="true" className="flex justify-between text-xs font-semibold tabular-nums">
-        <span>${low}</span>
-        <span>
-          ${high}
-          {ends[1] ? "" : "+"}
-        </span>
-      </p>
+      <div
+        aria-hidden="true"
+        className={cn("relative -mt-1 text-xs font-semibold tabular-nums", close ? "h-8" : "h-4")}
+      >
+        {[low, high].map((value, index) => (
+          <span
+            key={index}
+            className="absolute whitespace-nowrap"
+            style={{
+              left: `calc(6px + ${value / PRICE_TOP} * (100% - 12px))`,
+              translate: `${(-value / PRICE_TOP) * 100}% 0`,
+              top: close && index ? "1rem" : 0,
+            }}
+          >
+            ${value}
+            {index && !ends[1] ? "+" : ""}
+          </span>
+        ))}
+      </div>
       {["Minimum", "Maximum"].map((end, index) => (
         <div key={end} className="grid gap-1.5">
           <Label htmlFor={`price-${end}`}>{end} price (USD)</Label>

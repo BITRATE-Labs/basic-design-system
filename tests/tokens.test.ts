@@ -124,7 +124,7 @@ describe.each(brandNames)("brand %s contrast", (brand) => {
 
 // Non-text contrast (WCAG 1.4.11, 3:1) for the colours theme CSS draws as indicators:
 // the focus outline on every surface it can sit on (a menu item's highlight is --accent,
-// a tabs list is --muted), and each status line on the page and on cards. These roles are
+// a tabs list is --muted), each status line on the page and on cards, and the slider track. These roles are
 // derived for this design system, so nothing here is allowlisted. A translucent ring is
 // measured composited over each surface.
 describe.each(brandNames)("brand %s indicators", (brand) => {
@@ -147,6 +147,13 @@ describe.each(brandNames)("brand %s indicators", (brand) => {
     };
     for (const surface of ["background", "card", "popover", "muted", "accent"])
       check(`${surface}/ring`, painted(vars["--ring"]), painted(vars[`--${surface}`]));
+    // The slider track (tokens/css) on the surfaces a slider sits on.
+    for (const surface of ["background", "card", "muted"])
+      check(
+        `${surface}/slider-track`,
+        painted(vars["--muted-foreground"]),
+        painted(vars[`--${surface}`]),
+      );
     for (const status of ["success", "warning", "info", "destructive"])
       for (const surface of ["background", "card"])
         check(

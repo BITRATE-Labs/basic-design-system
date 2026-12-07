@@ -249,6 +249,14 @@
   outline: none;
 }
 
+/* Stock draws the slider track in --muted, about 1.1:1 on the page and lost over glass. It is
+   --muted-foreground, the one role at 3:1 or more on background, card and muted in every brand
+   and mode (WCAG 1.4.11; Perkcord draws its track in its border colour, which only perkcord's
+   palette makes that strong). The range stays --primary. */
+[data-slot="slider-track"] {
+  background-color: var(--muted-foreground);
+}
+
 /* The slider's focus sits on the range input inside its thumb; the outline goes on the
    round thumb, which also drops stock's translucent hover and active halo while focused. */
 [data-slot="slider-thumb"]:has(:focus-visible) {

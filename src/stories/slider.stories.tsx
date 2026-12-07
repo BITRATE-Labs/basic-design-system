@@ -67,6 +67,73 @@ function PriceRange() {
 
 export const RangeWithFields: Story = { render: () => <PriceRange /> };
 
+// Value labels under the thumbs. The stock Slider renders its own parts and drops children, so
+// Base UI's Slider.Value cannot go inside it; the labels are a line under it, placed from the
+// same values. With thumbAlignment "edge" a thumb's centre sits 6px (half the 12px thumb) in
+// from each end. Each label is shifted by that same fraction of its own width, so it is
+// centred under a middle thumb and flush at either end. Close thumbs put the second label on
+// a second line. The line is aria-hidden: each thumb announces its own name and value.
+// ponytail: "close" is a fixed 25% of the range; measure the labels if they ever get long.
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+function ValueLabels({ values, min, max }: { values: number[]; min: number; max: number }) {
+  const close = values.length > 1 && (values[1] - values[0]) / (max - min) < 0.25;
+  return (
+    <div
+      aria-hidden="true"
+      className={`relative text-xs font-semibold tabular-nums ${close ? "h-8" : "h-4"}`}
+    >
+      {values.map((value, index) => {
+        const fraction = (value - min) / (max - min);
+        return (
+          <span
+            key={index}
+            className="absolute whitespace-nowrap"
+            style={{
+              left: `calc(6px + ${fraction} * (100% - 12px))`,
+              translate: `${-fraction * 100}% 0`,
+              top: close && index ? "1rem" : 0,
+            }}
+          >
+            {usd.format(value)}
+            {value === max ? "+" : ""}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+const thumbNames = ["Minimum price", "Maximum price"];
+
+function LabelledRange() {
+  const [values, setValues] = useState([25, 150]);
+  return (
+    <div className="grid gap-2">
+      <Label id="labelled-range-label">Price</Label>
+      <Slider
+        aria-labelledby="labelled-range-label"
+        getAriaLabel={(index) => thumbNames[index]}
+        format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+        min={0}
+        max={PRICE_MAX}
+        value={values}
+        onValueChange={(value) => setValues(value as number[])}
+      />
+      <ValueLabels values={values} min={0} max={PRICE_MAX} />
+    </div>
+  );
+}
+
+export const WithValueLabels: Story = {
+  name: "With value labels",
+  render: () => <LabelledRange />,
+};
+
 export const Disabled: Story = { args: { disabled: true, defaultValue: [20, 80] } };
 
 export const KeyboardRange: Story = {
@@ -87,6 +154,19 @@ export const KeyboardRange: Story = {
     await expect(high).toHaveFocus();
     await userEvent.keyboard("{End}");
     await expect(high).toHaveAttribute("aria-valuenow", "100");
+  },
+};
+
+// Each thumb has its own name (getAriaLabel on the shared Slider maps to Base UI's
+// Slider.Thumb getAriaLabel), and its value reads as a price (Base UI adds "start range").
+export const ThumbNamesCheck: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => <LabelledRange />,
+  play: async ({ canvas }) => {
+    const low = canvas.getByRole("slider", { name: "Minimum price" });
+    const high = canvas.getByRole("slider", { name: "Maximum price" });
+    await expect(low).toHaveAttribute("aria-valuetext", "$25 start range");
+    await expect(high).toHaveAttribute("aria-valuetext", "$150 end range");
   },
 };
 

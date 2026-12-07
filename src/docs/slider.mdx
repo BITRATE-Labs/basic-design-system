@@ -1,0 +1,43 @@
+import { ArgTypes, Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as SliderStories from "../stories/slider.stories";
+
+<Meta of={SliderStories} />
+
+# Slider
+
+The stock Slider, on Base UI's Slider. One value is one thumb; an array of two values is a range with two thumbs that cannot cross.
+
+<Primary />
+
+<Stories includePrimary={false} title="Variants" />
+
+<ArgTypes />
+
+## Track
+
+Theme CSS draws the track in `--muted-foreground` instead of stock's `--muted`, which is about 1.1:1 on the page and disappears over glass. `--muted-foreground` reaches 3:1 (WCAG 1.4.11, non-text contrast) on the background, card and muted surfaces in every brand, light and dark; `tests/tokens.test.ts` checks it. The range stays `--primary`, and forced colours draw the track with an edge and the range in the system highlight.
+
+## Thumb names
+
+Give each thumb of a range its own name with `getAriaLabel`, which the shared Slider passes to Base UI's `Slider.Thumb`. Without it both thumbs take the slider's one label, so a screen reader hears "Price" twice. `format` takes `Intl.NumberFormat` options and makes each thumb read its value as a price.
+
+```tsx
+const thumbNames = ["Minimum price", "Maximum price"];
+
+<Slider
+  aria-labelledby="price-label"
+  getAriaLabel={(index) => thumbNames[index]}
+  format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+  value={values}
+  onValueChange={(value) => setValues(value as number[])}
+/>;
+```
+
+## Value labels
+
+The stock Slider renders its own parts and drops children, so Base UI's `Slider.Value` cannot go inside it. Show the selected values as a line under the slider, placed from the same values (the **With value labels** story):
+
+- Each label's `left` is `calc(6px + f * (100% - 12px))`, where `f` is the value's fraction of the range: the stock slider uses edge alignment, so a thumb's centre sits half its 12px width in from each end.
+- Shift each label by the same fraction of its own width (`translate: -f * 100%`). It is centred under a thumb in the middle and flush at either end, so it never overflows the slider.
+- When the thumbs are close (the story uses a quarter of the range), put the second label on a second line.
+- Mark the line `aria-hidden`: each thumb already announces its name and value.

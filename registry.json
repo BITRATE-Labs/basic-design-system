@@ -533,7 +533,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Stock shadcn/ui slider on Base UI: one thumb, or two for a range.",
+      "description": "Stock shadcn/ui slider on Base UI: one thumb, or two for a range; getAriaLabel names each thumb.",
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         {
