@@ -25,12 +25,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** The stock variants, plus the primary tone: `data-tone="primary"` on an outline Button (or on a link styled with `buttonVariants({ variant: "outline" })`) draws a page's second action in the brand colour beside its one filled primary. */
 export const Variants: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
       <Button {...args}>Default</Button>
       <Button {...args} variant="outline">
         Outline
+      </Button>
+      <Button {...args} variant="outline" data-tone="primary">
+        Outline, primary tone
       </Button>
       <Button {...args} variant="secondary">
         Secondary

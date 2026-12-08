@@ -242,6 +242,58 @@ describe("ruled list", () => {
   );
 });
 
+// ---- Primary tone ------------------------------------------------------------------------
+// <Button variant="outline" data-tone="primary"> (tokens/css/colour-focus-touch.css): text in
+// --primary-text on its resting fill (--background light, 30% --input over the surface dark)
+// and on the hover wash over that fill (the normal and the more-contrast share), border in
+// --primary, on the page and on cards. --primary-text is derived, so nothing is allowlisted.
+describe("primary tone", () => {
+  const focusCss = readFileSync(path.join(root, "tokens/css/colour-focus-touch.css"), "utf8");
+  const shares = [...focusCss.matchAll(/--wash-hover: (\d+)%/g)].map((m) => Number(m[1]) / 100);
+  expect(shares.length).toBe(2);
+  const fill = Number(focusCss.match(/var\(--input\) (\d+)%, transparent/)![1]) / 100;
+
+  it.each(brandNames.flatMap((b) => ["light", "dark"].map((m) => [b, m])))(
+    "%s %s reaches 4.5:1 text and 3:1 border",
+    (brand, mode) => {
+      const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
+      const vars =
+        blocks.get(
+          mode === "light"
+            ? `[data-brand="${brand}"]`
+            : `[data-brand="${brand}"].dark, .dark [data-brand="${brand}"]`,
+        ) ?? {};
+      const primary = painted(vars["--primary"]);
+      const text = painted(vars["--primary-text"]);
+      const failures: string[] = [];
+      for (const surface of ["background", "card"]) {
+        const under = painted(vars[`--${surface}`]);
+        let rest = painted(vars["--background"]);
+        if (mode === "dark") {
+          const input = painted(vars["--input"]);
+          const opaque = input.clone();
+          opaque.alpha = 1;
+          rest = under.mix(opaque, input.alpha * fill, { space: "srgb" });
+        }
+        const fills: [string, Color][] = [
+          ["rest", rest],
+          ...shares.map((s): [string, Color] => [
+            `hover-${s * 100}`,
+            rest.mix(primary, s, { space: "srgb" }),
+          ]),
+        ];
+        for (const [name, bg] of fills) {
+          const ratio = bg.contrast(text, "WCAG21");
+          if (ratio < 4.5) failures.push(`${surface}/${name} text ${ratio.toFixed(2)}:1`);
+        }
+        const border = under.contrast(primary, "WCAG21");
+        if (border < 3) failures.push(`${surface} border ${border.toFixed(2)}:1`);
+      }
+      expect(failures).toEqual([]);
+    },
+  );
+});
+
 // ---- Motion ------------------------------------------------------------------------------
 // Reduced motion collapses every motion token, under the media query and data-motion="reduce".
 it("collapses every motion token under reduced motion", () => {

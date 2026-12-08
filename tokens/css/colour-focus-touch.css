@@ -120,6 +120,33 @@
   }
 }
 
+/* Primary tone: <Button variant="outline" data-tone="primary">, or data-tone="primary" on a link
+   or trigger styled with buttonVariants({ variant: "outline" }). The page's second action in the
+   brand colour beside its one filled primary (Perkcord's toolbar Post item); stock has no such
+   variant. Border --primary (3:1 on page and card), text --primary-text (4.5:1 on the resting
+   fill and on the hover wash; tests/tokens.test.ts). Hover and an open menu keep the resting
+   fill and lay the brand-tint wash over it, so a dark-mode button does not go darker. */
+.group\/button[data-tone="primary"] {
+  border-color: var(--primary);
+  background-color: var(--background);
+  color: var(--primary-text);
+}
+.dark .group\/button[data-tone="primary"] {
+  background-color: color-mix(in oklab, var(--input) 30%, transparent);
+}
+.group\/button[data-tone="primary"][aria-expanded="true"] {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--primary) var(--wash-hover), transparent) 0 0
+  );
+}
+@media (hover: hover) {
+  .group\/button[data-tone="primary"]:hover {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--primary) var(--wash-hover), transparent) 0 0
+    );
+  }
+}
+
 /* More contrast asked for: a stronger wash (tests/tokens.test.ts checks its text and ring).
    The selectors match the brand files' own, and win by coming later. */
 @media (prefers-contrast: more) {

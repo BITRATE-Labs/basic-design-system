@@ -437,6 +437,7 @@ function Toolbar() {
       </div>
       <a
         href="#"
+        data-tone="primary"
         className={cn(
           buttonVariants({ variant: "outline" }),
           "hidden @5xl:ml-auto @5xl:inline-flex",

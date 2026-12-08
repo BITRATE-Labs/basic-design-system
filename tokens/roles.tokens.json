@@ -41,6 +41,11 @@
       "$value": "{brand.color.primary-foreground}",
       "$description": "Text on primary"
     },
+    "primary-text": {
+      "$type": "color",
+      "$value": "{brand.color.primary-text}",
+      "$description": "Primary as text on the page and cards (the primary-tone outline Button): the brand primary, or the smallest step toward foreground that reaches 4.5:1"
+    },
     "secondary": {
       "$type": "color",
       "$value": "{brand.color.secondary}",

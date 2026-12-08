@@ -27,6 +27,9 @@
       "primary-foreground": {
         "$value": "#ffffff"
       },
+      "primary-text": {
+        "$value": "#276d39"
+      },
       "secondary": {
         "$value": "#eaeff1"
       },
@@ -136,6 +139,9 @@
       },
       "primary-foreground": {
         "$value": "#18181b"
+      },
+      "primary-text": {
+        "$value": "#acd985"
       },
       "secondary": {
         "$value": "#27352f"

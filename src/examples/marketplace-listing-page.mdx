@@ -7,7 +7,7 @@ import * as Stories from "./marketplace-listing-page.stories";
 
 This rebuilds one real Perkcord screen from the shared components only: the community header (brand, site search, the sliding navigation with its indicator on the header rule, member actions) over the marketplace browse results page (results heading, search and sort toolbar, applied filters, the glass filter rail and the listing card grid), on the perkcord brand's glass and backdrop, with invented content. The stories are the page with results, at phone width, with no results and while loading.
 
-The filter sections are a stock Accordion (every section open) and the price filter is the stock two-thumb Slider over Perkcord's minimum and maximum fields. Its thumbs are named "Minimum price" and "Maximum price" through the Slider's `getAriaLabel`, and the prices under them are the value-label composition from **Components / Slider** (Perkcord's price chart above the slider is left out). Controls use their default sizes, which the perkcord brand's control size draws at Perkcord's 44px. The applied filters are the shared Filter chip (**Components / Filter chip**); removing one moves focus to the next chip, and removing the last returns focus to the results heading.
+The filter sections are a stock Accordion (every section open) and the price filter is the stock two-thumb Slider over Perkcord's minimum and maximum fields. Its thumbs are named "Minimum price" and "Maximum price" through the Slider's `getAriaLabel`, and the prices under them are the value-label composition from **Components / Slider** (Perkcord's price chart above the slider is left out). Controls use their default sizes, which the perkcord brand's control size draws at Perkcord's 44px. The applied filters are the shared Filter chip (**Components / Filter chip**); removing one moves focus to the next chip, and removing the last returns focus to the results heading. The toolbar's Post item is the outline Button's primary tone (`data-tone="primary"`, **Components / Button**, Variants), so it reads as the page's second action beside the filled Search.
 
 ## Gaps found
 
@@ -18,4 +18,3 @@ The filter sections are a stock Accordion (every section open) and the price fil
 - No single-choice list with a selected row for the category filter; ghost Buttons with a local selected wash stand in.
 - SlidingNavLink has fixed padding and a 4px gap; Perkcord gives each link its own track width, so the navigation is a little wider.
 - Spinner stands in for Perkcord's three bouncing dots over loading results.
-- The stock outline Button has no primary-tinted variant, so Post item in the toolbar no longer reads as the page's second action.
