@@ -167,6 +167,20 @@
       ]
     },
     {
+      "name": "filter-chip",
+      "type": "registry:ui",
+      "title": "Filter chip",
+      "description": "Applied-filter row of removable chips with Clear all, keyboard removal, focus hand-off and a polite announcement, built on the stock button.",
+      "dependencies": ["lucide-react", "cn"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "files": [
+        {
+          "path": "src/components/ui/filter-chip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",

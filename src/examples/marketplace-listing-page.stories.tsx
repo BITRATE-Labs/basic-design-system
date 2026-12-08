@@ -19,7 +19,6 @@
  * - Listing card: photo area, two-line title, price line, seller line with rating.
  * - Price display (amount, "Open to trades", parts-only line) and the star rating figure.
  * - Single-choice category list with a selected row.
- * - Removable applied-filter chip.
  * - Inline separator dot and plain text links in the results heading.
  * - Photo placeholders (inline SVG shapes).
  * Where a shared component looked wrong next to the original:
@@ -35,9 +34,8 @@ import {
   PlusIcon,
   SearchIcon,
   UserIcon,
-  XIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "cn";
 import {
   Accordion,
@@ -50,6 +48,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FilterChip, FilterChips, FilterChipsClear } from "@/components/ui/filter-chip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -351,11 +350,21 @@ function Dot() {
   );
 }
 
-function ResultsHeading({ count }: { count?: string }) {
+function ResultsHeading({
+  count,
+  headingRef,
+}: {
+  count?: string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 pb-1 @5xl:gap-3 @5xl:pb-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-1">
-        <h1 className="min-w-0 text-lg font-semibold break-words @5xl:text-2xl">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="min-w-0 text-lg font-semibold break-words @5xl:text-2xl"
+        >
           Results for “lamp”
         </h1>
         {count !== undefined && (
@@ -440,20 +449,21 @@ function Toolbar() {
   );
 }
 
-// Gap: removable applied-filter chip.
-function AppliedFilters() {
+function AppliedFilters({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const [applied, setApplied] = useState(appliedFilters);
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-1.5 @5xl:gap-x-4">
-      {appliedFilters.map((filter) => (
-        <Button key={filter} variant="ghost" size="sm" aria-label={`Remove ${filter}`}>
-          {filter}
-          <XIcon data-icon="inline-end" />
-        </Button>
+    <FilterChips emptyFocusRef={headingRef} className="@5xl:gap-x-4">
+      {applied.map((filter) => (
+        <FilterChip
+          key={filter}
+          label={filter}
+          onRemove={() => setApplied((current) => current.filter((f) => f !== filter))}
+        />
       ))}
-      <Button variant="link" size="sm" className="ms-auto @5xl:ms-0">
-        Clear all
-      </Button>
-    </div>
+      {applied.length > 0 && (
+        <FilterChipsClear className="ms-auto @5xl:ms-0" onClear={() => setApplied([])} />
+      )}
+    </FilterChips>
   );
 }
 
@@ -916,16 +926,17 @@ function Results({ view }: { view: View }) {
 
 function MarketplaceListingPage({ view = "results" }: { view?: View }) {
   const count = { results: "8 listings", empty: "0 listings", loading: undefined }[view];
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
     <div className="@container min-h-svh">
       <div className="mx-auto flex w-full max-w-[90rem] flex-col px-4 pt-4 @min-[40rem]:px-6 @5xl:px-8 @5xl:pb-8">
         <CommunityHeader />
         <main className="mt-6 w-full flex-1">
           <section className="space-y-2">
-            <ResultsHeading count={count} />
+            <ResultsHeading count={count} headingRef={heading} />
             <div className="min-w-0 space-y-2">
               <Toolbar />
-              <AppliedFilters />
+              <AppliedFilters headingRef={heading} />
               <div className="grid min-w-0 items-start gap-4 @5xl:grid-cols-[240px_minmax(0,1fr)]">
                 <FilterRail />
                 <Results view={view} />

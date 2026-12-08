@@ -1,0 +1,30 @@
+import { Meta, Primary, Stories } from "@storybook/addon-docs/blocks";
+import * as FilterChipStories from "../stories/filter-chip.stories";
+
+<Meta of={FilterChipStories} />
+
+# Filter chip
+
+The applied-filter row above results: one chip per filter, each removed with one press, and Clear all at the end.
+
+<Primary />
+
+<Stories includePrimary={false} title="Variants" />
+
+## Parts
+
+- **`FilterChips`** is the row: a `group` named "Applied filters" (pass `aria-label` to rename it). It holds a polite status region and moves focus after a removal. Keep it mounted when the last chip goes, or the announcement has nowhere to be read from.
+- **`FilterChip`** takes a `label` and an `onRemove`. The whole chip is the remove button, as in Perkcord, named "Remove filter: Like new". It is a stock `Button` (secondary, sm) on the combobox chip's tokens (`--muted` fill, medium weight, the same close icon), so the two read as one family.
+- **`FilterChipsClear`** is the Clear all link button. It takes `onClear`.
+
+## Behaviour
+
+- Enter, Space, Backspace or Delete on a focused chip removes it. A click removes it too.
+- After a removal focus moves to the next chip, else the previous one, else `emptyFocusRef` (the results heading, given `tabIndex={-1}`), else Clear all, else the row itself. Clear all sends focus to `emptyFocusRef`, else the row.
+- The status region says "Like new filter removed", or "All filters cleared". The product announces the new result count itself, if it wants to.
+- A long label truncates inside the row's width; the accessible name keeps the whole label.
+- It sizes like any sm Button: 28px in stock brands, 36px in perkcord (Perkcord's `min-h-9`), with the 44px hit area on coarse pointers and the solid focus outline.
+
+## Differences from Perkcord
+
+Perkcord draws a rounded pill with a round close badge below 1024px and plain underlined text above it. Here every width gets the same compact chip with the system's control radius, so it reads as a control you can remove rather than a status pill. Perkcord has no Backspace or Delete, leaves focus on the page body after a removal and announces only that results are loading; the keys, the focus move and the removal message are added here.
