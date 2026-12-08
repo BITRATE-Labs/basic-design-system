@@ -17,6 +17,7 @@
   --focus-ring-offset-inset: -2px; /* inside menus, lists, tabs and scroll areas */
   --touch-target-min: 2.75rem; /* 44px, Perkcord's coarse-pointer minimum */
   --wash-hover: 5%; /* Loominist's hover tint: share of primary in the hover wash */
+  --wash-tone: 10%; /* Perkcord's primary-tone hover: share of primary over the resting fill */
 }
 
 /* --- Status: soft wash, line and text roles ------------------------------------------ */
@@ -124,26 +125,60 @@
    or trigger styled with buttonVariants({ variant: "outline" }). The page's second action in the
    brand colour beside its one filled primary (Perkcord's toolbar Post item); stock has no such
    variant. Border --primary (3:1 on page and card), text --primary-text (4.5:1 on the resting
-   fill and on the hover wash; tests/tokens.test.ts). Hover and an open menu keep the resting
-   fill and lay the brand-tint wash over it, so a dark-mode button does not go darker. */
+   fill and on the hover fill; tests/tokens.test.ts). Hover and an open menu are Perkcord's: the
+   resting fill keeps under a 10% primary layer (so a dark-mode button does not go darker), with
+   a 1px lift (a transform, so nothing reflows) and Perkcord's shadow-sm; pressed is 95%
+   brightness. Reduced motion drops the lift. */
 .group\/button[data-tone="primary"] {
   border-color: var(--primary);
   background-color: var(--background);
   color: var(--primary-text);
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
 }
 .dark .group\/button[data-tone="primary"] {
   background-color: color-mix(in oklab, var(--input) 30%, transparent);
 }
 .group\/button[data-tone="primary"][aria-expanded="true"] {
   background-image: linear-gradient(
-    color-mix(in srgb, var(--primary) var(--wash-hover), transparent) 0 0
+    color-mix(in srgb, var(--primary) var(--wash-tone), transparent) 0 0
   );
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 @media (hover: hover) {
   .group\/button[data-tone="primary"]:hover {
     background-image: linear-gradient(
-      color-mix(in srgb, var(--primary) var(--wash-hover), transparent) 0 0
+      color-mix(in srgb, var(--primary) var(--wash-tone), transparent) 0 0
     );
+    box-shadow:
+      0 1px 3px 0 rgb(0 0 0 / 0.1),
+      0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+}
+.group\/button[data-tone="primary"]:active {
+  filter: brightness(0.95);
+}
+@media (forced-colors: active) {
+  .group\/button[data-tone="primary"]:active {
+    filter: none; /* system colours stay as the system draws them */
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :not(
+      [data-motion="reduce"],
+      [data-motion="reduce"] *
+    ).group\/button[data-tone="primary"][aria-expanded="true"] {
+    translate: 0 -1px;
+  }
+  @media (hover: hover) {
+    :not(
+        [data-motion="reduce"],
+        [data-motion="reduce"] *
+      ).group\/button[data-tone="primary"]:hover {
+      translate: 0 -1px;
+    }
   }
 }
 
@@ -157,6 +192,7 @@
   .dark [data-brand] {
     --accent: color-mix(in srgb, var(--primary) 12%, var(--popover));
     --wash-hover: 12%;
+    --wash-tone: 12%; /* the stronger of Perkcord's 10% and the more-contrast wash */
   }
 }
 

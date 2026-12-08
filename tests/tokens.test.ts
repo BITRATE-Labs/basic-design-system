@@ -245,11 +245,11 @@ describe("ruled list", () => {
 // ---- Primary tone ------------------------------------------------------------------------
 // <Button variant="outline" data-tone="primary"> (tokens/css/colour-focus-touch.css): text in
 // --primary-text on its resting fill (--background light, 30% --input over the surface dark)
-// and on the hover wash over that fill (the normal and the more-contrast share), border in
-// --primary, on the page and on cards. --primary-text is derived, so nothing is allowlisted.
+// and on the hover fill (--wash-tone of primary over it: 10%, 12% under more contrast), border
+// in --primary, on the page and on cards. --primary-text is derived, so nothing is allowlisted.
 describe("primary tone", () => {
   const focusCss = readFileSync(path.join(root, "tokens/css/colour-focus-touch.css"), "utf8");
-  const shares = [...focusCss.matchAll(/--wash-hover: (\d+)%/g)].map((m) => Number(m[1]) / 100);
+  const shares = [...focusCss.matchAll(/--wash-tone: (\d+)%/g)].map((m) => Number(m[1]) / 100);
   expect(shares.length).toBe(2);
   const fill = Number(focusCss.match(/var\(--input\) (\d+)%, transparent/)![1]) / 100;
 
