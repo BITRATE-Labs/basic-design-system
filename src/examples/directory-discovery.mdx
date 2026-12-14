@@ -1,0 +1,26 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as Stories from "./directory-discovery.stories";
+
+<Meta of={Stories} />
+
+# Directory discovery
+
+Switch between **vrdex / dark** and **perkcord / light** to compare compact controls with larger controls on glass. Try **chronote**, **loominist** and **basic** with the same search.
+
+<Canvas of={Stories.Browse} />
+
+Open **Lantern Harbor**, then use **Back to results**. Press Tab to reach its bookmark. Saving a world keeps the list in place. The example uses local links and keeps bookmarks only while the story is open.
+
+Search for `harbor` and check **Standalone**. Remove the filter or use **Clear all** to keep the search. **Reset search and filters** clears both and returns focus to search.
+
+<Canvas of={Stories.NoMatches} />
+
+## Adopt the pattern
+
+- Follow the README's registry instructions for `input`, `label`, `checkbox`, `filter-chip`, `item`, `empty` and `button`. Load tokens, the product brand and theme in that order. Load the brand fonts separately.
+- Use the same filter state for checkboxes and chips. Keep `FilterChips` mounted for announcements and point `emptyFocusRef` at the search field. Announce the count once results settle. Keep loading and error states separate from zero matches.
+- Link each result to its detail page. Place secondary actions beside the link so that they have separate touch targets and tab stops. Restore focus to the link on return. The product owns history, permissions, sorting, pagination and matching rules.
+
+## Where to try it
+
+For VRDex, check a long world name on a phone and return from its detail page. For Perkcord, keep the marketplace grid and preserve the query and sort when clearing filters. For Chronote, keep the selected meeting source. Each product can reuse the interaction without adopting the entire layout.
