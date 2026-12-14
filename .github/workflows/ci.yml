@@ -18,12 +18,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build:tokens
+      - run: npm run build:package
+      - name: Check the files shipped in Git tags
+        run: |
+          git diff --exit-code --stat -- dist
+          test -z "$(git ls-files --others --exclude-standard -- dist)"
+      - run: npm run check:compat
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

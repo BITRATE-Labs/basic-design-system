@@ -3,7 +3,7 @@
 Shared design tokens, UI components and one Storybook, used across BASIC's products.
 
 - **Tokens:** one source in the W3C design-token format, built into CSS variables and a TypeScript file.
-- **Components:** stock shadcn/ui on Base UI with Tailwind CSS v4, distributed as a shadcn registry and pinned by git tag.
+- **Components** ship as React imports for shared updates or shadcn registry files that a product can customise.
 - **Brands:** each product keeps its own palette, fonts and radius in one small brand file.
 - **Storybook:** every component in every brand, light and dark.
 
@@ -25,9 +25,38 @@ Tokens live in `tokens/` and `brands/`; the rules that apply them ship in `theme
 
 ## Use it in a product
 
-> **Not available yet.** Nothing is tagged or published. Component and token installs work once the first tag, `v0.1.0`, is pushed. Publishing to npm is a later, owner-approved step.
+Install the [GitHub package](https://github.com/BITRATE-Labs/basic-design-system/tags) once. A normal dependency update then picks up compatible controls and colours together. Each product keeps its own brand and commits its own lockfile.
 
-### Components (after the first tag)
+```json
+{
+  "dependencies": {
+    "@bitrate-labs/design-system": "git+https://github.com/BITRATE-Labs/basic-design-system.git#semver:0.x"
+  }
+}
+```
+
+Use the package manager already in the product. [Versioning and upgrades](docs/versioning.md) covers the update commands, checks and rollback. The tagged files include CSS, JavaScript and declarations. Installing the package requires no build scripts.
+
+### Shared controls
+
+React 19 products can import individual controls. In a Tailwind v4 application, follow [the theme setup](#tokens) and include `@bitrate-labs/design-system/ui.css` so Tailwind scans the packaged controls.
+
+```tsx
+import { Button } from "@bitrate-labs/design-system/ui/button";
+import { FilterChip, FilterChips } from "@bitrate-labs/design-system/ui/filter-chip";
+```
+
+Token consumers can omit all UI peers. If a peer is already present, its version must satisfy the package range. For the directory controls, use React and React DOM 19 with compatible versions of the following packages. These are the versions tested by the library.
+
+```sh
+npm install --save-exact @base-ui/react@1.9.0 class-variance-authority@0.7.1 cn@0.5.2 lucide-react@1.81.0
+```
+
+The Sonner control also needs `sonner` and `next-themes`. See the peer ranges in [package.json](package.json). Try [Directory discovery](https://bitrate-labs.github.io/basic-design-system/?path=/story/examples-directory-discovery--browse) to test search, bookmarking and keyboard return.
+
+### Product-owned copies
+
+Use the registry when the product needs to edit the source, or for the separate UI SDK, hook and utility items. Copied files stay under the product's control. Changing a lockfile leaves those files intact.
 
 The repository is a [shadcn GitHub registry](https://ui.shadcn.com/docs/registry/github): `registry.json` at the root lists every item.
 
@@ -40,10 +69,10 @@ The repository is a [shadcn GitHub registry](https://ui.shadcn.com/docs/registry
 
    The address is `owner/repo/item`, and `#` takes a tag, branch or commit SHA. Without it the CLI uses the default branch.
 
-3. Refs are not inherited by dependencies, so `registry.json` pins every dependency inside this repo (`dialog` needs `button`, `field` needs `label` and `separator`) to the release tag, `v` plus the `package.json` version. A test fails if the two disagree; bump both when cutting a release.
+3. The CLI resolves each dependency independently. Every internal reference in `registry.json` pins the same release tag. The version script updates those pins together.
 4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.1.0 --diff`.
 
-Before a tag exists, or to test an unreleased change, build the registry into local files from this repository and install those:
+For an unreleased change, build the registry locally and install the resulting files.
 
 ```sh
 npm run registry:build-local -- ../built ../my-product   # output dir, then the product's dir
@@ -83,13 +112,9 @@ Known gaps, as measured in this repository: the bridge sees only UI SDK componen
 
 To bump it, bump both packages together: read the changelog, run `npm install --save-exact @ui-sdk/core@<version> @ui-sdk/react@<version>`, change every `@ui-sdk/*` pin in `registry.json` to the same version, then run `npm test` (fails if any pin differs), `npm run build-storybook`, `npm run test:agent` and `npm run test:stories`. A product bumps by taking the design system release that carries the new pin.
 
-### Tokens (after the first tag)
+### Tokens
 
-```sh
-npm install --save-exact github:BITRATE-Labs/basic-design-system#v0.1.0
-```
-
-A Git install builds `dist/` on install (the `prepare` script). The package brings only the lint plugin as a runtime dependency; component dependencies come with each registry item.
+The [package import](#use-it-in-a-product) provides colours in JavaScript and CSS. A product that already has its own theme can import a single brand and keep its existing components.
 
 `shadcn init` writes its own `:root`, `.dark`, `@custom-variant dark` and `@theme inline` blocks and a font import into the main CSS file. Delete them: they come later in the file than the imports and override the brand's colours, font and radius. The whole file should be:
 
@@ -100,6 +125,7 @@ A Git install builds `dist/` on install (the `prepare` script). The package brin
 @import "@bitrate-labs/design-system/tokens.css"; /* scales + the basic brand */
 @import "@bitrate-labs/design-system/brands/vrdex.css"; /* your brand */
 @import "@bitrate-labs/design-system/theme.css"; /* Tailwind utilities, dark variant, component state styles */
+@import "@bitrate-labs/design-system/ui.css"; /* only for packaged controls */
 
 @layer base {
   * {
@@ -139,6 +165,8 @@ Needs Node 24 and npm 11.
 ```sh
 npm ci
 npm run storybook        # builds tokens, opens http://localhost:6006
+npm run build:package
+npm run check:compat
 npm run lint
 npm run typecheck
 npm test

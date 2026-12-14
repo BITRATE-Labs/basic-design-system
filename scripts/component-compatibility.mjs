@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import ts from "typescript";
+
+// Assignability alone misses optional props (excess-property checks) and
+// type-only exports, which are absent from typeof import(...).
+export function checkExports(checker, before, after) {
+  function exportsOf(file) {
+    const module = checker.getSymbolAtLocation(file);
+    assert.ok(module, `Missing module ${file.fileName}`);
+    return new Map(
+      checker
+        .getExportsOfModule(module)
+        .map((symbol) => [
+          symbol.name,
+          symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol,
+        ]),
+    );
+  }
+
+  function preserveKeys(previous, current, name) {
+    for (const key of previous.getNonNullableType().getProperties()) {
+      assert.ok(current?.getNonNullableType().getProperty(key.name), `Removed ${name}.${key.name}`);
+    }
+  }
+
+  const next = exportsOf(after);
+  for (const [name, prior] of exportsOf(before)) {
+    const current = next.get(name);
+    assert.ok(current, `Removed export ${name}`);
+    if (prior.flags & ts.SymbolFlags.Type) {
+      assert.ok(current.flags & ts.SymbolFlags.Type, `Removed type ${name}`);
+      const oldType = checker.getDeclaredTypeOfSymbol(prior);
+      const newType = checker.getDeclaredTypeOfSymbol(current);
+      preserveKeys(oldType, newType, name);
+      assert.ok(checker.isTypeAssignableTo(oldType, newType), `Incompatible type ${name}`);
+    }
+    if (prior.flags & ts.SymbolFlags.Value) {
+      const props = (symbol) => {
+        const signature = checker.getTypeOfSymbol(symbol).getCallSignatures()[0];
+        const first = signature?.getParameters()[0];
+        return first && checker.getTypeOfSymbol(first);
+      };
+      const previous = props(prior);
+      if (previous) preserveKeys(previous, props(current), name);
+    }
+  }
+}
+
+// A new peer on a nested control can break a product that only installed the
+// original entry point's peers. Follow local imports, including cycles, once.
+export function requiredPackages(entry, read) {
+  const packages = new Set();
+  const visited = new Set();
+  function visit(file) {
+    if (visited.has(file)) return;
+    visited.add(file);
+    for (const { fileName } of ts.preProcessFile(read(file), true, true).importedFiles) {
+      if (fileName.startsWith(".")) {
+        assert.match(fileName, /^\.\/[\w-]+\.js$/);
+        visit("dist/ui/" + fileName.slice(2));
+      } else {
+        packages.add(
+          fileName
+            .split("/")
+            .slice(0, fileName.startsWith("@") ? 2 : 1)
+            .join("/"),
+        );
+      }
+    }
+  }
+  visit(entry);
+  return packages;
+}

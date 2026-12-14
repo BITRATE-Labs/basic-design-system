@@ -14,6 +14,7 @@
   },
   "files": [
     "dist",
+    "theme/ui.css",
     "eslint",
     "src/components/ui",
     "src/components/ui-sdk",
@@ -35,10 +36,15 @@
       "types": "./dist/brands/*.d.ts",
       "default": "./dist/brands/*.js"
     },
-    "./eslint": "./eslint/index.js"
+    "./eslint": "./eslint/index.js",
+    "./ui/*": {
+      "types": "./dist/ui/*.d.ts",
+      "default": "./dist/ui/*.js"
+    },
+    "./ui.css": "./theme/ui.css"
   },
   "scripts": {
-    "prepare": "node scripts/build-tokens.mjs",
+    "build:package": "npm run build:tokens && node scripts/build-ui.mjs",
     "build:tokens": "node scripts/build-tokens.mjs",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -49,7 +55,9 @@
     "registry:check": "shadcn registry validate ./registry.json",
     "registry:build-local": "node scripts/build-registry-local.mjs",
     "test:stories": "playwright test --project=stories",
-    "test:agent": "playwright test --project=agent"
+    "test:agent": "playwright test --project=agent",
+    "version": "node scripts/sync-registry-version.mjs",
+    "check:compat": "node scripts/check-compatibility.mjs"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
@@ -91,5 +99,41 @@
   },
   "dependencies": {
     "eslint-plugin-better-tailwindcss": "4.11.0"
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.24.0",
+    "next-themes": "^0.4.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sonner": "^2.0.8"
+  },
+  "peerDependenciesMeta": {
+    "@base-ui/react": {
+      "optional": true
+    },
+    "class-variance-authority": {
+      "optional": true
+    },
+    "cn": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "next-themes": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "sonner": {
+      "optional": true
+    }
   }
 }

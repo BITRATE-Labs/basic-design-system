@@ -17,7 +17,7 @@ Shared tokens, stock shadcn/ui components on Base UI, and one Storybook for ever
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | `tokens/`                  | Shared scales and role names (DTCG JSON); `tokens/css/`: theme CSS for the stock components    |
 | `brands/`                  | One DTCG file per brand: every role in light and dark, fonts, radius                           |
-| `scripts/build-tokens.mjs` | Style Dictionary build into `dist/` (git-ignored)                                              |
+| `scripts/build-tokens.mjs` | Style Dictionary build into `dist/` (shipped in Git tags)                                      |
 | `theme/motion.css`         | Hand-written motion rules, appended to `dist/theme.css` by the token build                     |
 | `scripts/surfaces.css`     | Glass surface rules, scoped to glass brands and written into `dist/theme.css`                  |
 | `scripts/control-size.css` | Control size rules, scoped to brands with a `control` block and written into `dist/theme.css`  |
@@ -34,6 +34,8 @@ Shared tokens, stock shadcn/ui components on Base UI, and one Storybook for ever
 | `tests/stories/`           | Playwright render check of every story in the built Storybook (no screenshots)                 |
 | `docs/`                    | Repository docs, such as the lint preset                                                       |
 | `.github/workflows/`       | CI, Pages deploy, PR reviewer caller                                                           |
+
+Build the tagged package with `npm run build:package`. Commit the generated tokens and controls in `dist/` with their source changes. See [versions and upgrades](docs/versioning.md) for the compatibility check and the difference between imported and copied controls.
 
 ## Changes from stock
 

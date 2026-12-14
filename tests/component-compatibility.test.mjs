@@ -1,0 +1,40 @@
+import { expect, it } from "vitest";
+import ts from "typescript";
+import { checkExports, requiredPackages } from "../scripts/component-compatibility.mjs";
+
+const original = `
+  type Option = { name: string; selected?: boolean };
+  declare function Choice(props: { option: Option; showClear?: boolean }): void;
+  export { Choice, type Option };
+`;
+
+// No Git tags or network access are needed to exercise a consumer break.
+function compare(next) {
+  const options = { strict: true, noLib: true, types: [] };
+  const host = ts.createCompilerHost(options);
+  host.getSourceFile = (name) =>
+    ts.createSourceFile(name, name === "before.d.ts" ? original : next, ts.ScriptTarget.ES2022);
+  const files = ["before.d.ts", "after.d.ts"];
+  const program = ts.createProgram(files, options, host);
+  checkExports(program.getTypeChecker(), ...files.map((f) => program.getSourceFile(f)));
+}
+
+it("accepts a new optional prop and rejects removed optional props and public types", () => {
+  expect(() =>
+    compare(original.replace("showClear?", "loading?: boolean; showClear?")),
+  ).not.toThrow();
+  expect(() => compare(original.replace("showClear?: boolean", ""))).toThrow("Choice.showClear");
+  expect(() => compare(original.replace("selected?: boolean", ""))).toThrow("Option.selected");
+  expect(() => compare(original.replace(", type Option", ""))).toThrow("export Option");
+});
+
+it("tracks a peer introduced by a nested control, including cyclic imports", () => {
+  const sources = {
+    "dist/ui/list.js": 'import { Item } from "./item.js"; import { jsx } from "react/jsx-runtime";',
+    "dist/ui/item.js": 'import "./list.js"; import { Icon } from "@example/icons/status";',
+  };
+  const packages = () => requiredPackages("dist/ui/list.js", (file) => sources[file]);
+  expect(packages()).toEqual(new Set(["react", "@example/icons"]));
+  sources["dist/ui/item.js"] += 'import "sonner";';
+  expect(packages()).toContain("sonner");
+});

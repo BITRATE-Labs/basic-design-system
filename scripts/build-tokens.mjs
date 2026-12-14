@@ -247,7 +247,7 @@ async function controlTheme(sizedBrands) {
 // ---- End control size --------------------------------------------------------------------
 
 async function main() {
-  await rm(dist, { recursive: true, force: true });
+  await rm(path.join(dist, "brands"), { recursive: true, force: true });
   await mkdir(path.join(dist, "brands"), { recursive: true });
 
   const brandNames = (await readdir(path.join(root, "brands")))

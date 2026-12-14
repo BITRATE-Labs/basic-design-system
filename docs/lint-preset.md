@@ -18,10 +18,10 @@ Tooltip text is visual only: Base UI gives the popup no `role="tooltip"` and the
 
 ## Turn it on
 
-The package is not published yet. Until it is, install it from a pinned Git tag. It brings eslint-plugin-better-tailwindcss with it:
+Use the [same Git dependency](versioning.md) as the shared controls. For a lint-only setup, install it as a development dependency. It includes eslint-plugin-better-tailwindcss.
 
 ```sh
-npm install --save-dev --save-exact github:BITRATE-Labs/basic-design-system#<tag>
+npm install --save-dev "git+https://github.com/BITRATE-Labs/basic-design-system.git#semver:0.x"
 ```
 
 Spread the preset into your flat config after your parser setup. The preset does not set a parser, so a TypeScript repo keeps its own (for example typescript-eslint):

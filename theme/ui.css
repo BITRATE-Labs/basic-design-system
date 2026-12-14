@@ -1,0 +1,2 @@
+/* Only products using packaged controls need to scan their utility classes. */
+@source "../dist/ui/*.js";
