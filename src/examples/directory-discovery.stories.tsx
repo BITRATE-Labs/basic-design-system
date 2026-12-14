@@ -101,10 +101,9 @@ function Directory({ initialQuery = "" }) {
               <FilterChip key={filter} label={filter} onRemove={() => remove(filter)} />
             ))}
             {active.length > 0 && (
-              <FilterChipsClear
-                className="text-foreground underline"
-                onClear={() => setActive([])}
-              />
+              <FilterChipsClear className="text-foreground underline" onClear={() => setActive([])}>
+                Clear filters
+              </FilterChipsClear>
             )}
           </FilterChips>
         </div>
@@ -234,7 +233,7 @@ export const RecoveryCheck: Story = {
     await expect(canvas.getByText("1 world")).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: "Quiet" }));
     await userEvent.click(canvas.getByRole("checkbox", { name: "Standalone" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Clear filters" }));
     await expect(search).toHaveFocus();
     await expect(search).toHaveValue("harbor");
     await expect(canvas.getByText("All filters cleared")).toBeInTheDocument();
