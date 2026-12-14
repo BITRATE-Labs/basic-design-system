@@ -46,6 +46,8 @@ import { Button } from "@bitrate-labs/design-system/ui/button";
 import { FilterChip, FilterChips } from "@bitrate-labs/design-system/ui/filter-chip";
 ```
 
+For a server-rendered list that only needs the container, import `ItemGroup` from `@bitrate-labs/design-system/ui/item-group`. This entry uses React and `cn`. It avoids loading the interactive Item controls and Separator. The existing `ui/item` import and registry copy still include the full family.
+
 Token consumers can omit all UI peers. If a peer is already present, its version must satisfy the package range. For the directory controls, use React and React DOM 19 with compatible versions of the following packages. These are the versions tested by the library.
 
 ```sh
@@ -64,13 +66,13 @@ The repository is a [shadcn GitHub registry](https://ui.shadcn.com/docs/registry
 2. Add a component at a pinned tag:
 
    ```sh
-   npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.1.0
+   npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.0
    ```
 
    The address is `owner/repo/item`, and `#` takes a tag, branch or commit SHA. Without it the CLI uses the default branch.
 
 3. The CLI resolves each dependency independently. Every internal reference in `registry.json` pins the same release tag. The version script updates those pins together.
-4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.1.0 --diff`.
+4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.0 --diff`.
 
 For an unreleased change, build the registry locally and install the resulting files.
 
@@ -94,7 +96,7 @@ It is allowed in products as a **beta, pinned exactly** to `0.1.0-beta.17`. Its 
 Install:
 
 1. Set `save-exact=true` in the product's `.npmrc`. The CLI installs `@ui-sdk/core@0.1.0-beta.17` and `@ui-sdk/react@0.1.0-beta.17` with the product's own save settings, and npm otherwise writes `^0.1.0-beta.17`, which admits later betas.
-2. Add the items like any other, for example `npx shadcn@latest add BITRATE-Labs/basic-design-system/sdk-date-picker#v0.1.0`. Their files land in `ui-sdk/` under the `components` alias (`src/components/ui-sdk/` with this repository's `components.json`). The lint preset allows `@ui-sdk/*` imports only there.
+2. Add the items like any other, for example `npx shadcn@latest add BITRATE-Labs/basic-design-system/sdk-date-picker#v0.2.0`. Their files land in `ui-sdk/` under the `components` alias (`src/components/ui-sdk/` with this repository's `components.json`). The lint preset allows `@ui-sdk/*` imports only there.
 3. Add `@layer ui-sdk;` as the first line of the global stylesheet, above `@import "tailwindcss"`.
 4. Wrap the app root in `AgentProvider` (from `sdk-agent`) beside the isolated root and `TooltipProvider`:
 

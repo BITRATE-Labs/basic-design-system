@@ -75,8 +75,8 @@
       "description": "Stock shadcn/ui field: label, description and error layout for form controls.",
       "dependencies": ["class-variance-authority", "cn"],
       "registryDependencies": [
-        "BITRATE-Labs/basic-design-system/label#v0.1.0",
-        "BITRATE-Labs/basic-design-system/separator#v0.1.0"
+        "BITRATE-Labs/basic-design-system/label#v0.2.0",
+        "BITRATE-Labs/basic-design-system/separator#v0.2.0"
       ],
       "files": [
         {
@@ -91,7 +91,7 @@
       "title": "Dialog",
       "description": "Stock shadcn/ui dialog on Base UI.",
       "dependencies": ["@base-ui/react", "cn", "lucide-react"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/dialog.tsx",
@@ -104,7 +104,7 @@
       "type": "registry:hook",
       "title": "Unsaved-changes nudge",
       "description": "useDirtyDismiss for the shared Dialog and Sheet: while the form is dirty, Escape and an outside press are refused with a shake (an outline under reduced motion), focus moves to the action row and a polite status explains. Its reduced-motion outline rule ships in theme.css.",
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/dialog#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/dialog#v0.2.0"],
       "files": [
         {
           "path": "src/hooks/use-dirty-dismiss.tsx",
@@ -144,7 +144,7 @@
       "title": "Sliding tabs",
       "description": "Tabs list and link navigation bar with a sliding selection indicator, built on the stock tabs. Motion comes from the --duration-indicator and --ease-indicator tokens.",
       "dependencies": ["@base-ui/react", "cn"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/tabs#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/tabs#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/sliding-tabs.tsx",
@@ -158,7 +158,7 @@
       "title": "Segmented control",
       "description": "Single-choice control drawn as one track with a sliding thumb and weighted option widths, built on the stock radio group.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/radio-group#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/radio-group#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/segmented-control.tsx",
@@ -172,7 +172,7 @@
       "title": "Filter chip",
       "description": "Applied-filter row of removable chips with Clear all, keyboard removal, focus hand-off and a polite announcement, built on the stock button.",
       "dependencies": ["lucide-react", "cn"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/filter-chip.tsx",
@@ -291,9 +291,9 @@
       "description": "Stock shadcn/ui input group: addons and buttons inside an input or textarea.",
       "dependencies": ["class-variance-authority", "cn"],
       "registryDependencies": [
-        "BITRATE-Labs/basic-design-system/button#v0.1.0",
-        "BITRATE-Labs/basic-design-system/input#v0.1.0",
-        "BITRATE-Labs/basic-design-system/textarea#v0.1.0"
+        "BITRATE-Labs/basic-design-system/button#v0.2.0",
+        "BITRATE-Labs/basic-design-system/input#v0.2.0",
+        "BITRATE-Labs/basic-design-system/textarea#v0.2.0"
       ],
       "files": [
         {
@@ -309,8 +309,8 @@
       "description": "Stock shadcn/ui combobox on Base UI. Takes a portal container for top-layer elements.",
       "dependencies": ["@base-ui/react", "cn", "lucide-react"],
       "registryDependencies": [
-        "BITRATE-Labs/basic-design-system/button#v0.1.0",
-        "BITRATE-Labs/basic-design-system/input-group#v0.1.0"
+        "BITRATE-Labs/basic-design-system/button#v0.2.0",
+        "BITRATE-Labs/basic-design-system/input-group#v0.2.0"
       ],
       "files": [
         {
@@ -455,10 +455,14 @@
       "title": "Item",
       "description": "Stock shadcn/ui item on Base UI. <ItemGroup data-variant=\"ruled\"> is the one-surface ruled list (theme.css).",
       "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/separator#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/separator#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/item.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/item-group.tsx",
           "type": "registry:ui"
         }
       ]
@@ -482,7 +486,7 @@
       "title": "Sheet",
       "description": "Stock shadcn/ui sheet on Base UI.",
       "dependencies": ["@base-ui/react", "cn", "lucide-react"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/sheet.tsx",
@@ -496,7 +500,7 @@
       "title": "Alert Dialog",
       "description": "Stock shadcn/ui alert dialog on Base UI.",
       "dependencies": ["@base-ui/react", "cn"],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui/alert-dialog.tsx",
@@ -582,7 +586,7 @@
         "lucide-react",
         "class-variance-authority"
       ],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui-sdk/command.tsx",
@@ -602,7 +606,7 @@
         "cn",
         "lucide-react"
       ],
-      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.1.0"],
+      "registryDependencies": ["BITRATE-Labs/basic-design-system/button#v0.2.0"],
       "files": [
         {
           "path": "src/components/ui-sdk/calendar.tsx",
@@ -623,8 +627,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "BITRATE-Labs/basic-design-system/button#v0.1.0",
-        "BITRATE-Labs/basic-design-system/sdk-calendar#v0.1.0"
+        "BITRATE-Labs/basic-design-system/button#v0.2.0",
+        "BITRATE-Labs/basic-design-system/sdk-calendar#v0.2.0"
       ],
       "files": [
         {

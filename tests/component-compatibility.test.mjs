@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import ts from "typescript";
 import { checkExports, requiredPackages } from "../scripts/component-compatibility.mjs";
@@ -37,4 +38,13 @@ it("tracks a peer introduced by a nested control, including cyclic imports", () 
   expect(packages()).toEqual(new Set(["react", "@example/icons"]));
   sources["dist/ui/item.js"] += 'import "sonner";';
   expect(packages()).toContain("sonner");
+});
+
+it("keeps the list container independent of the interactive Item controls", () => {
+  const peers = requiredPackages("dist/ui/item-group.js", (file) => {
+    const js = readFileSync(file, "utf8");
+    expect(js, file).not.toMatch(/["']use client["']/);
+    return js;
+  });
+  expect(peers).toEqual(new Set(["react", "cn"]));
 });

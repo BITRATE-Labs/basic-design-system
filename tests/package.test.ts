@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
@@ -50,4 +52,21 @@ it("resolves each registry control and its types without the app's source aliase
       }
     }
   }
+});
+
+it("shares one list container across both import paths and the Item registry copy", async () => {
+  const { ItemGroup } = await import("../dist/ui/item-group.js");
+  const item = await import("../dist/ui/item.js");
+  expect(ItemGroup).toBe(item.ItemGroup);
+  const html = renderToStaticMarkup(
+    createElement(ItemGroup, { "aria-label": "Results", className: "gap-0" }),
+  );
+  expect(html).toContain('role="list"');
+  expect(html).toContain('aria-label="Results"');
+  expect(html).toContain('data-slot="item-group"');
+  expect(html).toContain("gap-0");
+  expect(html).not.toContain("gap-4");
+  const registry = JSON.parse(read("registry.json"));
+  const files = registry.items.find((entry: { name: string }) => entry.name === "item").files;
+  expect(files).toContainEqual({ path: "src/components/ui/item-group.tsx", type: "registry:ui" });
 });

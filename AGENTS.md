@@ -7,7 +7,7 @@ Shared tokens, stock shadcn/ui components on Base UI, and one Storybook for ever
 - **This repository is public.** Never write customer community names, member names, real people, internal hostnames, emails, tokens or secrets anywhere: code, stories, fixtures, comments, commit messages or PR text. Stories use invented, obviously synthetic content ("Sample Workspace", "name@example.com").
 - **Stock shadcn first.** Install components with the shadcn CLI on the Base UI base. Keep them unmodified except where tokens require it. Never hand-write a primitive that shadcn ships. Do not add abstractions the repository does not need.
 - **Check current docs before changing config.** shadcn CLI v4, Base UI, GitHub registries, Tailwind v4, Storybook 10 and Style Dictionary v5 are newer than most training data. Read ui.shadcn.com, base-ui.com, storybook.js.org and styledictionary.com first. If a doc disagrees with this file, follow the doc and say so in the PR.
-- **No publishing without the owner.** Do not run `npm publish`, and do not push tags, unless the owner asks for that exact release.
+- **Git releases.** After review, a clean consumer install and green CI on the exact commit, push its immutable `vX.Y.Z` tag without a separate approval prompt. Follow [versions and upgrades](docs/versioning.md). Publishing to npm remains a separate action and requires an explicit request.
 - Use npm with exact versions (`.npmrc` sets `save-exact`). Keep one `package-lock.json`.
 - On Windows, never redirect to `nul` in Git Bash; use `/dev/null`.
 
@@ -42,6 +42,7 @@ Build the tagged package with `npm run build:package`. Commit the generated toke
 Every change to a file in `src/components/ui/` is listed here with its reason. Regenerating a file with `npx shadcn@<pinned version> add <name> --overwrite` must reproduce it apart from these.
 
 - `tooltip`, `popover`, `dropdown-menu`, `select`, `combobox`: Content forwards `container` to the Base UI Portal (see Layers). Stock Select and Combobox forward none, so inside a native modal `<dialog>` their popups were hidden behind it.
+- `item`: `item-group.tsx` holds the stock `ItemGroup` so server-rendered lists can import it without the Separator client component. `item.tsx` still exports it, and the registry installs both files together.
 - `scroll-area`: the unused `import * as React from "react"` is removed, because `noUnusedLocals` fails the typecheck on it.
 - `combobox`: the icon-only trigger, clear and chip-remove buttons get `aria-label`s ("Open popup", "Clear selection", "Remove", as in the Base UI combobox docs), because stock leaves them without an accessible name and the stock `ComboboxInput` gives a product no way to pass one. The trigger also gets `tabIndex={-1}`: Base UI marks its addon `aria-hidden` while the list is open, and the input already opens the list from the keyboard.
 - `button`: writes `data-variant` and `data-size`, so theme CSS (`tokens/css/`) can tell ghost from outline and find icon sizes; the variant classes overlap and a consumer `className` can add `size-*` to any button.
