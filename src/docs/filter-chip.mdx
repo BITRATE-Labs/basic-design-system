@@ -20,7 +20,8 @@ The applied-filter row above results: one chip per filter, each removed with one
 ## Behaviour
 
 - Enter, Space, Backspace or Delete on a focused chip removes it. A click removes it too.
-- After a removal focus moves to the next chip, else the previous one, else `emptyFocusRef` (the results heading, given `tabIndex={-1}`), else Clear all, else the row itself. Clear all sends focus to `emptyFocusRef`, else the row.
+- Focus moves to the next remaining chip or the previous one. If removing a category also removes its subcategory, focus skips both. Use stable keys for the chips. A delayed update leaves focus alone if the user has moved to another control.
+- When no chips remain, focus moves to `emptyFocusRef` (for example, a results heading with `tabIndex={-1}`), then falls back to Clear all or the row itself. Clear all sends focus to `emptyFocusRef` or the row.
 - The status region says "Like new filter removed", or "All filters cleared". The product announces the new result count itself, if it wants to.
 - A long label truncates inside the row's width; the accessible name keeps the whole label.
 - It sizes like any sm Button: 28px in stock brands, 36px in perkcord (Perkcord's `min-h-9`), with the 44px hit area on coarse pointers and the solid focus outline.

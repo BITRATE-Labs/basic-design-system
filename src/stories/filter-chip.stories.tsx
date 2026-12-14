@@ -28,14 +28,20 @@ function AppliedFilters({ filters, className }: { filters: string[]; className?:
   return (
     <div className="grid gap-2">
       <h2 ref={heading} tabIndex={-1} className="text-sm font-semibold outline-none">
-        {applied.length} filters applied
+        {applied.length} {applied.length === 1 ? "filter" : "filters"} applied
       </h2>
       <FilterChips emptyFocusRef={heading} className={className}>
         {applied.map((filter) => (
           <FilterChip
             key={filter}
             label={filter}
-            onRemove={() => setApplied((current) => current.filter((f) => f !== filter))}
+            onRemove={() =>
+              setApplied((current) =>
+                current.filter(
+                  (f) => f !== filter && !(filter === "Lighting" && f === "Desk lamps"),
+                ),
+              )
+            }
           />
         ))}
         {applied.length > 0 && <FilterChipsClear onClear={() => setApplied([])} />}
@@ -127,5 +133,94 @@ export const FocusMovement: Story = {
     await expect(canvas.getByRole("heading", { name: "0 filters applied" })).toHaveFocus();
     await expect(canvas.getByRole("status")).toHaveTextContent("All filters cleared");
     canvas.getByRole("heading").blur();
+  },
+};
+
+export const RelatedFilters: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { filters: ["Lighting", "Desk lamps", "Like new"] },
+  play: async ({ canvas, userEvent }) => {
+    const category = () => canvas.getByRole("button", { name: "Remove filter: Lighting" });
+    const condition = () => canvas.getByRole("button", { name: "Remove filter: Like new" });
+    // Removing a category also removes the next chip, its subcategory.
+    category().focus();
+    await userEvent.keyboard("{Delete}");
+    await expect(canvas.getByRole("heading", { name: "1 filter applied" })).toBeVisible();
+    await expect(condition()).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(canvas.getByRole("button", { name: "Reset sample" }));
+    await userEvent.click(condition());
+    await userEvent.click(category());
+    await expect(canvas.getByRole("heading", { name: "0 filters applied" })).toHaveFocus();
+  },
+};
+
+// A product can own the list below FilterChips and apply a navigation later.
+// Separate the request and commit so the check needs no network or timer.
+function DeferredList() {
+  const [pending, setPending] = useState(false);
+  const [removed, setRemoved] = useState(false);
+  return (
+    <>
+      {!removed && (
+        <>
+          <FilterChip label="Desk lamps" onRemove={() => setRemoved(true)} />
+          <FilterChip label="Lighting" onRemove={() => setPending(true)} />
+        </>
+      )}
+      <FilterChip label="Good" onRemove={() => {}} />
+      <FilterChip label="Local pickup" onRemove={() => {}} />
+      {pending && (
+        <Button
+          onClick={() => {
+            setRemoved(true);
+            setPending(false);
+          }}
+        >
+          Apply update
+        </Button>
+      )}
+      {removed && <Button onClick={() => setRemoved(false)}>Reset sample</Button>}
+    </>
+  );
+}
+
+export const DeferredRemoval: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => (
+    <>
+      <p>Results</p>
+      <FilterChips>
+        <DeferredList />
+      </FilterChips>
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const start = async () => {
+      const category = canvas.getByRole("button", { name: "Remove filter: Lighting" });
+      category.focus();
+      await userEvent.keyboard("{Delete}");
+      await expect(category).toHaveFocus();
+    };
+    // A programmatic click commits the update without moving focus.
+    const finish = async () => {
+      canvas.getByRole("button", { name: "Apply update" }).click();
+      await canvas.findByRole("button", { name: "Reset sample" });
+    };
+    await start();
+    await finish();
+    const next = canvas.getByRole("button", { name: "Remove filter: Good" });
+    await waitFor(() => expect(next).toHaveFocus());
+    await userEvent.click(canvas.getByRole("button", { name: "Reset sample" }));
+    await start();
+    await userEvent.click(canvas.getByText("Results"));
+    await finish();
+    await expect(next.ownerDocument.body).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Reset sample" }));
+    await start();
+    const last = canvas.getByRole("button", { name: "Remove filter: Local pickup" });
+    last.focus();
+    await finish();
+    await expect(last).toHaveFocus();
   },
 };

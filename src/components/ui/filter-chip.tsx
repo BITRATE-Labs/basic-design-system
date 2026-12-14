@@ -7,7 +7,10 @@ import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 
 type FilterChipsContextValue = {
-  removed: (chip: HTMLElement | null, message: string) => void
+  removed: (
+    chip: HTMLElement | null,
+    message: string
+  ) => (() => void) | undefined
 }
 
 const FilterChipsContext = React.createContext<FilterChipsContextValue | null>(
@@ -29,28 +32,38 @@ function FilterChips({
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const [message, setMessage] = React.useState("")
-
   const context = React.useMemo<FilterChipsContextValue>(
     () => ({
       removed(chip, nextMessage) {
         const group = ref.current
         if (!group) return
+        setMessage(nextMessage)
+        if (!chip) {
+          const target = emptyFocusRef?.current ?? group
+          target.focus()
+          return
+        }
         const chips = [
           ...group.querySelectorAll<HTMLElement>('[data-slot="filter-chip"]'),
         ]
-        const index = chip ? chips.indexOf(chip) : -1
-        const neighbour =
-          index === -1 ? undefined : (chips[index + 1] ?? chips[index - 1])
-        const target =
-          neighbour ??
-          emptyFocusRef?.current ??
-          (chip &&
+        const index = chips.indexOf(chip)
+        // A category and its subcategory can disappear together, in either order.
+        const neighbours = [
+          ...chips.slice(index + 1),
+          ...chips.slice(0, index).reverse(),
+        ]
+        return () => {
+          const { activeElement, body } = group.ownerDocument
+          if (!group.isConnected || activeElement !== body) return
+          const target =
+            neighbours.find((node) => group.contains(node)) ??
+            emptyFocusRef?.current ??
             group.querySelector<HTMLElement>(
               '[data-slot="filter-chips-clear"]'
-            )) ??
-          group
-        target.focus()
-        setMessage(nextMessage)
+            ) ??
+            group
+          target.focus()
+        }
       },
     }),
     [emptyFocusRef]
@@ -86,6 +99,7 @@ function FilterChip({
   onRemove,
   className,
   onKeyDown,
+  onBlur,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "children" | "onClick"> & {
   label: string
@@ -93,8 +107,18 @@ function FilterChip({
 }) {
   const context = React.useContext(FilterChipsContext)
 
+  // The chip can unmount without its group rendering again. By the time this
+  // cleanup runs, every chip removed in the same commit has left the DOM.
+  const restore = React.useRef<(() => void) | undefined>(undefined)
+  React.useEffect(
+    () => () => {
+      restore.current?.()
+    },
+    []
+  )
+
   function remove(chip: HTMLElement) {
-    context?.removed(chip, `${label} filter removed`)
+    restore.current = context?.removed(chip, `${label} filter removed`)
     onRemove()
   }
 
@@ -109,6 +133,15 @@ function FilterChip({
         className
       )}
       onClick={(event) => remove(event.currentTarget)}
+      onBlur={(event) => {
+        const button = event.currentTarget
+        // Detaching a focused button can fire blur before it leaves the DOM.
+        // A blur while it stays mounted means the user has moved on.
+        queueMicrotask(() => {
+          if (button.isConnected) restore.current = undefined
+        })
+        onBlur?.(event)
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (
