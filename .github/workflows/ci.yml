@@ -25,11 +25,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:package
-      - name: Check the files shipped in Git tags
+      - name: Verify the release files and compatibility
         run: |
+          # The Playwright container runs as a different user from the host checkout.
+          # Keep the exception local to this directory and this step's Git commands.
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=safe.directory
+          export GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE"
+          git rev-parse --show-toplevel
           git diff --exit-code --stat -- dist
           test -z "$(git ls-files --others --exclude-standard -- dist)"
-      - run: npm run check:compat
+          npm run check:compat
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
