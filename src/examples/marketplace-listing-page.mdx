@@ -5,15 +5,23 @@ import * as Stories from "./marketplace-listing-page.stories";
 
 # Marketplace listing page
 
-This rebuilds one real Perkcord screen from the shared components only: the community header (brand, site search, the sliding navigation with its indicator on the header rule, member actions) over the marketplace browse results page (results heading, search and sort toolbar, applied filters, the glass filter rail and the listing card grid), on the perkcord brand's glass and backdrop, with invented content. The stories are the page with results, at phone width, with no results and while loading.
+This example uses shared components to show how Perkcord lays out marketplace listings. The fictional community lists items for sale, for free and for trade. The illustrations stand in for photographs. The header and navigation illustrate one set of member actions. Links stay inside Storybook.
 
-The filter sections are a stock Accordion (every section open) and the price filter is the stock two-thumb Slider over Perkcord's minimum and maximum fields. Its thumbs are named "Minimum price" and "Maximum price" through the Slider's `getAriaLabel`, and the prices under them are the value-label composition from **Components / Slider** (Perkcord's price chart above the slider is left out). Controls use their default sizes, which the perkcord brand's control size draws at Perkcord's 44px. The applied filters are the shared Filter chip (**Components / Filter chip**); removing one moves focus to the next chip, and removing the last returns focus to the results heading. The toolbar's Post item is the outline Button's primary tone (`data-tone="primary"`, **Components / Button**, Variants), so it reads as the page's second action beside the filled Search.
+## What to check
+
+- Compare the first two listings at phone width. A missing photo keeps the same 4:3 space, with **No photo** in its place. Both titles have room for two lines.
+- Hover, focus or tap a condition icon. Its solid background keeps the icon legible over the image. A click keeps the condition visible when the pointer moves away. Escape closes it.
+- Scroll to the final two listings. A seller profile adds a separate link below the price or trade terms. Without a profile, the card ends after the listing details.
+- Check the grid with 390, 1280 and 1536 pixels of available page width. It shows two, five and six columns respectively. The **Narrow** story stays at phone width on a large screen.
+- This example adds a layout for enlarged text. Below 19rem of available width, cards use one column and navigation wraps below the results. The touch control stays 44px so it clears the missing photo label.
+
+The filter rail uses Accordion and a two-thumb Slider with minimum and maximum price fields. The example omits the price chart. Removing the last filter chip returns focus to the results heading. Search, the filter rail and navigation are static examples. Changing a control leaves the listings in place.
 
 ## Gaps found
 
 - No site header shell: the brand mark, the three-column header grid and the rule the navigation indicator sits on are local.
 - No phone bottom navigation bar with a centred primary action.
-- No listing or product card: photo area, two-line title, price line and seller line are composed locally on Card.
+- The listing layout uses Card, with space for a photo, a two-line title, price and an optional seller footer.
 - No price display (amount, "Open to trades", parts-only line) and no star rating figure.
 - No single-choice list with a selected row for the category filter; ghost Buttons with a local selected wash stand in.
 - SlidingNavLink has fixed padding and a 4px gap; Perkcord gives each link its own track width, so the navigation is a little wider.

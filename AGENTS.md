@@ -150,6 +150,12 @@ A brand file's optional `control` block sets the brand's control heights and pad
 
 - `src/hooks/use-dirty-dismiss.tsx` (registry item `use-dirty-dismiss`) is Perkcord's refuse-to-dismiss nudge as a hook for the stock Dialog and Sheet, which stay unchanged. While `dirty`, it cancels Base UI's `escape-key` and `outside-press` reasons in `onOpenChange`, shakes the popup with the Web Animations API (Perkcord's 0, -6, 6, -4, 4, 0px, 320ms, ease-out as `--ease-indicator`), focuses the action row's first button and updates a polite status the caller renders inside the popup. Under reduced motion the action row shows the focus outline for 900ms instead (`theme/motion.css`). Every other close reason closes, and there is no discard confirmation, as in Perkcord. `nudge` also serves a native `<dialog>`'s `cancel` event. Stories: **Components / Unsaved changes**; real-keyboard focus check: `tests/agent/dirty-dismiss.agent.ts` (in the `agent` Playwright project, though it does not use the bridge). Details: Storybook **Components / Unsaved changes**.
 
+## Product examples
+
+- Before naming a product in a preview, inspect the current component and render the screen it belongs to. Keep a private reference with the revision, sample state, viewport and theme. A brand switch on a generic example demonstrates a theme only.
+- Compare the reference and proposed change side by side on phone and desktop. Check real content shapes, missing data, controls, navigation and keyboard or touch behavior. Call out intentional redesigns. When a product screen is unavailable, label the study as a concept and leave product fidelity unverified.
+- Share the parts that match across products. Keep each product's layout and actions unless the redesign explicitly changes them. Use synthetic content in public stories and keep product captures out of the repository.
+
 ## Stories
 
 - A story in the sidebar is for reading: it shows a state with no interaction on load. Popups (dialog, sheet, menu, select, popover, tooltip, combobox, date picker, command palette, toast) render closed, and the reader opens them. Two to five per component; the first export is the main story.
