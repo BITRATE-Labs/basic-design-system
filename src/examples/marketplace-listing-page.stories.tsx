@@ -809,14 +809,16 @@ function ListingCard({ listing }: { listing: Listing }) {
             onClick={() => setHint(hint === "pinned" ? null : "pinned")}
             render={
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon-sm"
-                className="size-[1.75rem] cursor-help rounded-full bg-card! text-foreground shadow-sm hover:border-primary pointer-coarse:size-[44px] dark:border-border dark:hover:border-primary"
+                className="group/condition size-[1.75rem] cursor-help rounded-full border-0 bg-transparent! text-foreground pointer-coarse:size-[44px]"
               />
             }
             aria-label={`Item condition: ${listing.condition}`}
           >
-            <ConditionIcon condition={listing.condition} />
+            <span className="inline-grid size-7 max-h-[32px] max-w-[32px] shrink-0 place-items-center rounded-full border border-border bg-card shadow-sm group-hover/condition:border-primary">
+              <ConditionIcon condition={listing.condition} />
+            </span>
           </TooltipTrigger>
           <TooltipContent side="bottom">{listing.condition}</TooltipContent>
         </Tooltip>
@@ -828,7 +830,7 @@ function ListingCard({ listing }: { listing: Listing }) {
 const conditionPaths: Record<string, string> = {
   "Factory sealed": "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2",
   "Like new": "M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z",
-  Good: "m5 12 5 5L19 7",
+  Good: "M4 19a10 10 0 1 1 16 0H4ZM11 14a1 1 0 1 0 2 0 1 1 0 1 0-2 0Zm1.8-.8 4.5-4.6M12 3.5V6M4.5 8l1.6 1.2",
   Fair: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12h8",
   "For parts":
     "M14.5 6.5 18 3a5 5 0 0 1-5.9 6.6l-7.6 8a2 2 0 0 0 3 2.7l7.7-8A5 5 0 0 0 21 6l-3.5 3.5-3-3Z",
@@ -838,6 +840,7 @@ function ConditionIcon({ condition }: { condition: string }) {
   return (
     <svg
       aria-hidden="true"
+      className="size-4 max-h-[20px] max-w-[20px]"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
