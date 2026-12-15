@@ -1,8 +1,7 @@
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import Color from "colorjs.io";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "..");
 const roles = JSON.parse(readFileSync(path.join(root, "tokens/roles.tokens.json"), "utf8"));
@@ -29,10 +28,6 @@ function parseBlocks(css: string): Map<string, Record<string, string>> {
   }
   return blocks;
 }
-
-beforeAll(() => {
-  execFileSync(process.execPath, [path.join(root, "scripts/build-tokens.mjs")], { cwd: root });
-});
 
 describe.each(brandNames)("brand %s", (brand) => {
   it("defines every role in light and dark mode", () => {
