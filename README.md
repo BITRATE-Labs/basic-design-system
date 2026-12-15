@@ -23,6 +23,14 @@ Stock shadcn structure, with these decisions shared by every product:
 
 Tokens live in `tokens/` and `brands/`; the rules that apply them ship in `theme.css`. `AGENTS.md` ("Look") lists the file behind each.
 
+## Choosing a shared pattern
+
+Start with the task on the current screen. A marketplace grid helps shoppers compare photos and prices. A meeting list lets people scan titles and dates. Both benefit from a clear primary action, visible focus and controls that stay usable when text grows.
+
+Use the shared defaults for interactions people repeat across products. Give a row with one destination a single link or button. When a card also links to a seller or a slot names two performers, give each action its own target. Leave names without a destination as text. At 200% text, let the layout change so people can still read the price, meeting title or set time.
+
+Compare the current and proposed screens with the same content on a phone and a desktop. State which differences help the task and which details the product should keep. Try the [directory example](https://bitrate-labs.github.io/basic-design-system/?path=/docs/examples-directory-discovery--docs) for a result with a separate bookmark.
+
 ## Use it in a product
 
 Install the [GitHub package](https://github.com/BITRATE-Labs/basic-design-system/tags) once. A normal dependency update then picks up compatible controls and colours together. Each product keeps its own brand and commits its own lockfile.
@@ -36,6 +44,8 @@ Install the [GitHub package](https://github.com/BITRATE-Labs/basic-design-system
 ```
 
 Use the package manager already in the product. [Versioning and upgrades](docs/versioning.md) covers the update commands, checks and rollback. The tagged files include CSS, JavaScript and declarations. Installing the package requires no build scripts.
+
+Apps that still use TypeScript's `moduleResolution: "node"` can import tokens and brands directly. The package maps those imports to the same types through [`typesVersions`](https://www.typescriptlang.org/docs/handbook/modules/reference.html#packagejson-typesversions). For React controls, use a resolver that understands package exports, such as `bundler`, so it can also find types in peer packages.
 
 ### Shared controls
 
@@ -66,13 +76,13 @@ The repository is a [shadcn GitHub registry](https://ui.shadcn.com/docs/registry
 2. Add a component at a pinned tag:
 
    ```sh
-   npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.0
+   npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.1
    ```
 
    The address is `owner/repo/item`, and `#` takes a tag, branch or commit SHA. Without it the CLI uses the default branch.
 
 3. The CLI resolves each dependency independently. Every internal reference in `registry.json` pins the same release tag. The version script updates those pins together.
-4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.0 --diff`.
+4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.1 --diff`.
 
 For an unreleased change, build the registry locally and install the resulting files.
 
@@ -96,7 +106,7 @@ It is allowed in products as a **beta, pinned exactly** to `0.1.0-beta.17`. Its 
 Install:
 
 1. Set `save-exact=true` in the product's `.npmrc`. The CLI installs `@ui-sdk/core@0.1.0-beta.17` and `@ui-sdk/react@0.1.0-beta.17` with the product's own save settings, and npm otherwise writes `^0.1.0-beta.17`, which admits later betas.
-2. Add the items like any other, for example `npx shadcn@latest add BITRATE-Labs/basic-design-system/sdk-date-picker#v0.2.0`. Their files land in `ui-sdk/` under the `components` alias (`src/components/ui-sdk/` with this repository's `components.json`). The lint preset allows `@ui-sdk/*` imports only there.
+2. Add the items like any other, for example `npx shadcn@latest add BITRATE-Labs/basic-design-system/sdk-date-picker#v0.2.1`. Their files land in `ui-sdk/` under the `components` alias (`src/components/ui-sdk/` with this repository's `components.json`). The lint preset allows `@ui-sdk/*` imports only there.
 3. Add `@layer ui-sdk;` as the first line of the global stylesheet, above `@import "tailwindcss"`.
 4. Wrap the app root in `AgentProvider` (from `sdk-agent`) beside the isolated root and `TooltipProvider`:
 

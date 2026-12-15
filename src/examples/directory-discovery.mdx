@@ -5,7 +5,7 @@ import * as Stories from "./directory-discovery.stories";
 
 # Directory discovery
 
-This fictional world directory shows the same search in five themes. Each product keeps its own layout and actions.
+This fictional directory shows how to open a result, return to it and save it without leaving the list. Switch themes to compare the same actions across five brands.
 
 Switch between **vrdex / dark** and **perkcord / light** to compare compact controls with larger controls on glass. Try **chronote**, **loominist** and **basic** with the same search.
 
@@ -19,10 +19,12 @@ Search for `harbor` and check **Standalone**. Remove the filter or use **Clear f
 
 ## Adopt the pattern
 
-- Follow the README's registry instructions for `input`, `label`, `checkbox`, `filter-chip`, `item`, `empty` and `button`. Load tokens, the product brand and theme in that order. Load the brand fonts separately.
+- Follow the [shared controls setup](https://github.com/BITRATE-Labs/basic-design-system#shared-controls) to import `input`, `label`, `checkbox`, `filter-chip`, `item`, `empty` and `button` from the package. In Tailwind v4, include `@bitrate-labs/design-system/ui.css`. Load tokens, the product brand and theme in that order. Load the brand fonts separately. Use the registry when the product needs to maintain its own copy.
 - Use the same filter state for checkboxes and chips. Keep `FilterChips` mounted for announcements and point `emptyFocusRef` at the search field. Announce the count once results settle. Keep loading and error states separate from zero matches.
 - Link each result to its detail page. Place secondary actions beside the link so that they have separate touch targets and tab stops. Restore focus to the link on return. The product owns history, permissions, sorting, pagination and matching rules.
 
 ## Where to try it
 
-For VRDex, check a long world name on a phone and return from its detail page. For Perkcord, keep the marketplace grid. Clearing filters keeps the query and sort. **Clear all** also resets the search. For Chronote, keep the selected meeting source. Each product can reuse the interaction without adopting the entire layout.
+- In a meeting list, try a single action for the whole row. Open a meeting with the keyboard and close it. Check that focus returns to that meeting and the selected source stays put.
+- On a marketplace card, keep the photo and price together for comparison. Give the seller a separate link. Try both links after enlarging text to 200%. Clearing filters should keep the query and sort. **Clear all** also resets the search.
+- In an event lineup, compare a solo artist with two artists sharing a slot. Give each linked artist a separate target and keep their shared time together. Use Back to return to the artist you opened.

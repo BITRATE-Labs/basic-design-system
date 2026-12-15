@@ -154,7 +154,9 @@ A brand file's optional `control` block sets the brand's control heights and pad
 
 - Before naming a product in a preview, inspect the current component and render the screen it belongs to. Keep a private reference with the revision, sample state, viewport and theme. A brand switch on a generic example demonstrates a theme only.
 - Compare the reference and proposed change side by side on phone and desktop. Check real content shapes, missing data, controls, navigation and keyboard or touch behavior. Call out intentional redesigns. When a product screen is unavailable, label the study as a concept and leave product fidelity unverified.
-- Share the parts that match across products. Keep each product's layout and actions unless the redesign explicitly changes them. Use synthetic content in public stories and keep product captures out of the repository.
+- Treat the current screen as evidence. Decide what to keep and what to redesign for the task. Keep a familiar layout when it helps people compare, recognise or act on the content. Use the shared defaults where people expect the same behaviour, even if that means changing the product layout. Explain the benefit and the tradeoff in the comparison.
+- For example, give a single destination the whole row. When a result has several actions, give each a separate named target and visible keyboard focus. Leave static text plain. Test long labels and 200% text on a narrow phone. Change the layout before shrinking a touch target or hiding essential information.
+- Adopt changed behaviour deliberately in each product. Keep compatible package updates safe for existing consumers under the [versioning rules](docs/versioning.md). Use synthetic content in public stories and keep product captures out of the repository.
 
 ## Stories
 

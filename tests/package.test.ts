@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import { expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
@@ -20,6 +21,24 @@ it("ships ready-to-use imports without installing build tools or UI peers for to
   expect(lock.version).toBe(pkg.version);
   expect(lock.peerDependencies).toEqual(pkg.peerDependencies);
   expect(lock.peerDependenciesMeta).toEqual(pkg.peerDependenciesMeta);
+});
+
+it("maps typed imports to the same declarations under legacy Node resolution", () => {
+  // Resolve from a consumer, outside this package's own scope. Only mount the package.
+  const prefix = `/consumer/node_modules/${pkg.name}/`;
+  const host: ts.ModuleResolutionHost = {
+    fileExists: (file) => file.startsWith(prefix) && ts.sys.fileExists(file.slice(prefix.length)),
+    readFile: (file) =>
+      file.startsWith(prefix) ? ts.sys.readFile(file.slice(prefix.length)) : undefined,
+  };
+  for (const entry of ["tokens", "brands/chronote", "ui/item-group"]) {
+    const resolveTypes = (moduleResolution: ts.ModuleResolutionKind) =>
+      ts.resolveModuleName(`${pkg.name}/${entry}`, "/consumer/index.ts", { moduleResolution }, host)
+        .resolvedModule?.resolvedFileName;
+    const modern = resolveTypes(ts.ModuleResolutionKind.Bundler);
+    expect(modern).toBe(`${prefix}dist/${entry}.d.ts`);
+    expect(resolveTypes(ts.ModuleResolutionKind.Node10)).toBe(modern);
+  }
 });
 
 it("resolves each registry control and its types without the app's source aliases", () => {
