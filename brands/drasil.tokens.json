@@ -1,0 +1,253 @@
+{
+  "$description": "Workspace canvas, type and forest actions from the product foundation. Status lines have separate contrast from soft fills.",
+  "color": {
+    "light": {
+      "background": {
+        "$value": "#f5f5f7"
+      },
+      "foreground": {
+        "$value": "#202024"
+      },
+      "card": {
+        "$value": "#ffffff"
+      },
+      "card-foreground": {
+        "$value": "#202024"
+      },
+      "popover": {
+        "$value": "#ffffff"
+      },
+      "popover-foreground": {
+        "$value": "#202024"
+      },
+      "primary": {
+        "$value": "#286446"
+      },
+      "primary-foreground": {
+        "$value": "#ffffff"
+      },
+      "primary-text": {
+        "$value": "#26503c"
+      },
+      "secondary": {
+        "$value": "#e3e3e8"
+      },
+      "secondary-foreground": {
+        "$value": "#4d4d54"
+      },
+      "muted": {
+        "$value": "#ededf1"
+      },
+      "muted-foreground": {
+        "$value": "#606068"
+      },
+      "accent": {
+        "$value": "#f4f7f6"
+      },
+      "accent-foreground": {
+        "$value": "#202024"
+      },
+      "destructive": {
+        "$value": "#a12632"
+      },
+      "border": {
+        "$value": "#bdbdc7"
+      },
+      "input": {
+        "$value": "#8b8b95"
+      },
+      "ring": {
+        "$value": "#286446"
+      },
+      "success": {
+        "$value": "#286446"
+      },
+      "success-foreground": {
+        "$value": "#ffffff"
+      },
+      "warning": {
+        "$value": "#78500c"
+      },
+      "warning-foreground": {
+        "$value": "#ffffff"
+      },
+      "info": {
+        "$value": "#245bb3"
+      },
+      "info-foreground": {
+        "$value": "#ffffff"
+      },
+      "success-soft": {
+        "$value": "#e4f7ee"
+      },
+      "success-soft-foreground": {
+        "$value": "#26503c"
+      },
+      "success-line": {
+        "$value": "#438266"
+      },
+      "warning-soft": {
+        "$value": "#fff3d6"
+      },
+      "warning-soft-foreground": {
+        "$value": "#78500c"
+      },
+      "warning-line": {
+        "$value": "#996d1b"
+      },
+      "info-soft": {
+        "$value": "#eaf1ff"
+      },
+      "info-soft-foreground": {
+        "$value": "#245bb3"
+      },
+      "info-line": {
+        "$value": "#5476b2"
+      },
+      "destructive-soft": {
+        "$value": "#fff0ee"
+      },
+      "destructive-soft-foreground": {
+        "$value": "#a12632"
+      },
+      "destructive-line": {
+        "$value": "#bc4c54"
+      }
+    },
+    "dark": {
+      "background": {
+        "$value": "#141416"
+      },
+      "foreground": {
+        "$value": "#f1f1f3"
+      },
+      "card": {
+        "$value": "#1a1a1d"
+      },
+      "card-foreground": {
+        "$value": "#f1f1f3"
+      },
+      "popover": {
+        "$value": "#1a1a1d"
+      },
+      "popover-foreground": {
+        "$value": "#f1f1f3"
+      },
+      "primary": {
+        "$value": "#a5d2b4"
+      },
+      "primary-foreground": {
+        "$value": "#141416"
+      },
+      "primary-text": {
+        "$value": "#a5d2b4"
+      },
+      "secondary": {
+        "$value": "#2b2b2f"
+      },
+      "secondary-foreground": {
+        "$value": "#b2b2bc"
+      },
+      "muted": {
+        "$value": "#222225"
+      },
+      "muted-foreground": {
+        "$value": "#b2b2bc"
+      },
+      "accent": {
+        "$value": "#212325"
+      },
+      "accent-foreground": {
+        "$value": "#f1f1f3"
+      },
+      "destructive": {
+        "$value": "#f2a0a0"
+      },
+      "border": {
+        "$value": "#3c3c43"
+      },
+      "input": {
+        "$value": "#676771"
+      },
+      "ring": {
+        "$value": "#a5d2b4"
+      },
+      "success": {
+        "$value": "#a5d2b4"
+      },
+      "success-foreground": {
+        "$value": "#141416"
+      },
+      "warning": {
+        "$value": "#ebc889"
+      },
+      "warning-foreground": {
+        "$value": "#141416"
+      },
+      "info": {
+        "$value": "#9bbcff"
+      },
+      "info-foreground": {
+        "$value": "#141416"
+      },
+      "success-soft": {
+        "$value": "#123525"
+      },
+      "success-soft-foreground": {
+        "$value": "#a5d2b4"
+      },
+      "success-line": {
+        "$value": "#418c68"
+      },
+      "warning-soft": {
+        "$value": "#352812"
+      },
+      "warning-soft-foreground": {
+        "$value": "#ebc889"
+      },
+      "warning-line": {
+        "$value": "#9c793f"
+      },
+      "info-soft": {
+        "$value": "#142747"
+      },
+      "info-soft-foreground": {
+        "$value": "#9bbcff"
+      },
+      "info-line": {
+        "$value": "#5276b0"
+      },
+      "destructive-soft": {
+        "$value": "#351817"
+      },
+      "destructive-soft-foreground": {
+        "$value": "#f2a0a0"
+      },
+      "destructive-line": {
+        "$value": "#b45a5e"
+      }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "sans": {
+      "$value": ["Manrope", "system-ui", "sans-serif"],
+      "$extensions": {
+        "com.bitrate-labs.google-fonts": "Manrope:wght@400;500;600;700"
+      }
+    },
+    "display": {
+      "$value": ["Manrope", "system-ui", "sans-serif"],
+      "$extensions": {
+        "com.bitrate-labs.google-fonts": "Manrope:wght@400;500;600;700"
+      }
+    },
+    "mono": {
+      "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"]
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$value": "0.5rem"
+  }
+}

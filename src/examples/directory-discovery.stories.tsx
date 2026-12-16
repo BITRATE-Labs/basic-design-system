@@ -78,7 +78,7 @@ function Directory({ initialQuery = "" }) {
             id={id}
             ref={search}
             type="search"
-            className="placeholder:text-foreground/75 pointer-coarse:min-h-11"
+            className="pointer-coarse:min-h-11"
             placeholder="World name"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

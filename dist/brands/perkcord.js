@@ -17,7 +17,7 @@ export default {
     "mutedForeground": "#3e474c",
     "accent": "#f4f8f5",
     "accentForeground": "#21282c",
-    "destructive": "#ef4343",
+    "destructive": "#ac2727",
     "border": "#73868c",
     "input": "#73868c",
     "ring": "#276d39",

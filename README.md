@@ -2,7 +2,7 @@
 
 Shared design tokens, UI components and one Storybook, used across BASIC's products.
 
-- **Tokens:** one source in the W3C design-token format, built into CSS variables and a TypeScript file.
+- **Tokens:** Style Dictionary sources with DTCG keys, built into CSS variables and a TypeScript file.
 - **Components** ship as React imports for shared updates or shadcn registry files that a product can customise.
 - **Brands:** each product keeps its own palette, fonts and radius in one small brand file.
 - **Storybook:** every component in every brand, light and dark.
@@ -14,6 +14,7 @@ Stock shadcn structure, with these decisions shared by every product:
 - **Motion:** Perkcord's motion tokens (160, 240 and 420ms, standard and emphasised easing) time every popup, dialog, sheet and toast, and collapse under reduced motion. Storybook **Foundations / Motion**.
 - **Focus:** a solid 2px outline in the brand's ring colour instead of the translucent stock ring, drawn inside menus, lists and scroll areas.
 - **Status:** success, warning, info and destructive each have soft, soft-foreground and line roles for a consistent callout (`<Alert data-tone="success">`).
+- **Filled actions:** an opaque hover tint keeps the label readable on light and dark surfaces.
 - **Wash:** hover and highlight are a faint tint of the brand's primary with the normal text colour.
 - **Touch:** icon buttons and other small controls get 44px targets on coarse pointers.
 - **Surfaces:** per brand. Flat stock surfaces by default; perkcord uses lit-edge glass. Storybook **Foundations / Surfaces**.
@@ -47,6 +48,41 @@ Use the package manager already in the product. [Versioning and upgrades](docs/v
 
 Apps that still use TypeScript's `moduleResolution: "node"` can import tokens and brands directly. The package maps those imports to the same types through [`typesVersions`](https://www.typescriptlang.org/docs/handbook/modules/reference.html#packagejson-typesversions). For React controls, use a resolver that understands package exports, such as `bundler`, so it can also find types in peer packages.
 
+### Use the scales with an existing theme
+
+An app that owns its controls can use the same sizes, type, spacing, focus and motion as the other products. Import the foundations once. If the app also owns the light and dark switch, import one palette and map its roles to the app’s theme.
+
+```css
+@import "@bitrate-labs/design-system/foundations.css";
+@import "@bitrate-labs/design-system/palettes/drasil.css";
+
+:root {
+  --action: var(--bl-light-primary);
+  --on-action: var(--bl-light-primary-foreground);
+  --focus: var(--bl-light-ring);
+}
+:root[data-theme="dark"] {
+  --action: var(--bl-dark-primary);
+  --on-action: var(--bl-dark-primary-foreground);
+  --focus: var(--bl-dark-ring);
+}
+.save {
+  min-block-size: var(--bl-control-lg);
+  padding-inline: var(--bl-control-padding-x);
+  border-radius: var(--bl-control-radius);
+  background: var(--action);
+  color: var(--on-action);
+}
+.save:focus-visible {
+  outline: var(--bl-focus-width) solid var(--focus);
+  outline-offset: var(--bl-focus-offset);
+}
+```
+
+Use `lg` for primary actions and fields, `md` for regular actions and the compact steps in dense rows. At the default type size the five steps measure 32, 36, 40, 44 and 48px. Allow labels to wrap. Keep both dimensions of small targets at least `var(--bl-target-touch)` on coarse pointers and give icon buttons an accessible name.
+
+Both sheets define only `--bl-*` properties. The palette includes both modes. The app decides when to switch and which tenant colours to override. The foundations respect reduced motion. In JavaScript, use `scales["--control-lg"]` from `@bitrate-labs/design-system/tokens` for the same value. Use CSS duration variables for animations so changes to motion preferences take effect.
+
 ### Shared controls
 
 React 19 products can import individual controls. In a Tailwind v4 application, follow [the theme setup](#tokens) and include `@bitrate-labs/design-system/ui.css` so Tailwind scans the packaged controls.
@@ -76,13 +112,13 @@ The repository is a [shadcn GitHub registry](https://ui.shadcn.com/docs/registry
 2. Add a component at a pinned tag:
 
    ```sh
-   npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.1
+   npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.3.0
    ```
 
    The address is `owner/repo/item`, and `#` takes a tag, branch or commit SHA. Without it the CLI uses the default branch.
 
 3. The CLI resolves each dependency independently. Every internal reference in `registry.json` pins the same release tag. The version script updates those pins together.
-4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.2.1 --diff`.
+4. To see whether a copied component has drifted from the tag, run `npx shadcn@latest add BITRATE-Labs/basic-design-system/button#v0.3.0 --diff`.
 
 For an unreleased change, build the registry locally and install the resulting files.
 
@@ -106,7 +142,7 @@ It is allowed in products as a **beta, pinned exactly** to `0.1.0-beta.17`. Its 
 Install:
 
 1. Set `save-exact=true` in the product's `.npmrc`. The CLI installs `@ui-sdk/core@0.1.0-beta.17` and `@ui-sdk/react@0.1.0-beta.17` with the product's own save settings, and npm otherwise writes `^0.1.0-beta.17`, which admits later betas.
-2. Add the items like any other, for example `npx shadcn@latest add BITRATE-Labs/basic-design-system/sdk-date-picker#v0.2.1`. Their files land in `ui-sdk/` under the `components` alias (`src/components/ui-sdk/` with this repository's `components.json`). The lint preset allows `@ui-sdk/*` imports only there.
+2. Add the items like any other, for example `npx shadcn@latest add BITRATE-Labs/basic-design-system/sdk-date-picker#v0.3.0`. Their files land in `ui-sdk/` under the `components` alias (`src/components/ui-sdk/` with this repository's `components.json`). The lint preset allows `@ui-sdk/*` imports only there.
 3. Add `@layer ui-sdk;` as the first line of the global stylesheet, above `@import "tailwindcss"`.
 4. Wrap the app root in `AgentProvider` (from `sdk-agent`) beside the isolated root and `TooltipProvider`:
 
@@ -198,7 +234,7 @@ When you want to compare options for a component, an agent adds them as lab stor
 
 ## Adding a brand
 
-Add `brands/<name>.tokens.json` and run `npm run build:tokens`. The build picks up every file in `brands/` and writes `dist/brands/<name>.css` (scoped to `[data-brand="<name>"]`, dark under `.dark`) and `dist/brands/<name>.js` with its `.d.ts`. Copy `brands/basic.tokens.json` for the shape: `color.light` and `color.dark` give a value for every role in `tokens/roles.tokens.json`, plus `font.sans`, `font.display`, `font.mono` and `radius`. A missing role fails the build. To load a font from Google Fonts in Storybook, give it `"$extensions": { "com.bitrate-labs.google-fonts": "<css2 family spec>" }`, for example `"Inter:wght@100..900"`; fonts without one use their fallback stack. An optional `surface` block turns on Perkcord's glass surfaces for the brand (see `brands/perkcord.tokens.json` and Storybook **Foundations / Surfaces**), and an optional `control` block sets the brand's control heights and padding (perkcord's is the example; `AGENTS.md`, Control size). `npm test` checks WCAG AA contrast for every role and `-foreground` pair and for roles the components use as text; a real product colour that falls short goes in the commented allowlist in `tests/tokens.test.ts`.
+Add `brands/<name>.tokens.json` and run `npm run build:tokens`. The build picks up every file in `brands/` and writes `dist/brands/<name>.css` (scoped to `[data-brand="<name>"]`, dark under `.dark`) and `dist/brands/<name>.js` with its `.d.ts`. Copy `brands/basic.tokens.json` for the shape: `color.light` and `color.dark` give a value for every role in `tokens/roles.tokens.json`, plus `font.sans`, `font.display`, `font.mono` and `radius`. A missing role fails the build. To load a font from Google Fonts in Storybook, give it `"$extensions": { "com.bitrate-labs.google-fonts": "<css2 family spec>" }`, for example `"Inter:wght@100..900"`; fonts without one use their fallback stack. An optional `surface` block turns on Perkcord's glass surfaces for the brand (see `brands/perkcord.tokens.json` and Storybook **Foundations / Surfaces**), and an optional `control` block sets the brand's control heights and padding (perkcord's is the example; `AGENTS.md`, Control size). `npm test` checks text pairs at 4.5:1 and input boundaries, focus rings and status lines at 3:1 on their tested surfaces. Adjust the role in the brand file if a pairing falls short.
 
 ## License
 

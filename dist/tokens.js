@@ -42,8 +42,10 @@ export const colorRoles = [
 export const brands = [
   "basic",
   "chronote",
+  "drasil",
   "loominist",
   "perkcord",
+  "selecta",
   "vrdex"
 ];
 
@@ -77,5 +79,24 @@ export const scales = {
   "--ease-standard": "cubic-bezier(0.2, 0.8, 0.2, 1)",
   "--ease-emphasized": "cubic-bezier(0.22, 1, 0.36, 1)",
   "--motion-rise-distance": "18px",
-  "--motion-delay-step": "70ms"
+  "--motion-delay-step": "70ms",
+  "--control-xs": "2rem",
+  "--control-sm": "2.25rem",
+  "--control-md": "2.5rem",
+  "--control-lg": "2.75rem",
+  "--control-xl": "3rem",
+  "--control-gap": "0.5rem",
+  "--control-padding-x": "1rem",
+  "--control-radius": "0.5rem",
+  "--control-border-width": "1px",
+  "--control-weight": 600,
+  "--control-disabled-opacity": 0.55,
+  "--target-touch": "44px",
+  "--icon-sm": "1rem",
+  "--icon-md": "1.125rem",
+  "--icon-lg": "1.25rem",
+  "--field-padding-x": "0.75rem",
+  "--panel-radius": "0.75rem",
+  "--focus-width": "2px",
+  "--focus-offset": "2px"
 };

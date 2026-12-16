@@ -1,6 +1,6 @@
 {
   "name": "@bitrate-labs/design-system",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Shared design tokens, shadcn/ui components on Base UI and one Storybook.",
   "license": "MIT",
@@ -25,6 +25,8 @@
     "check-ui-sdk-pin": "scripts/check-ui-sdk-pin.mjs"
   },
   "exports": {
+    "./foundations.css": "./dist/foundations.css",
+    "./palettes/*.css": "./dist/palettes/*.css",
     "./tokens.css": "./dist/tokens.css",
     "./tokens": {
       "types": "./dist/tokens.d.ts",

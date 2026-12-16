@@ -1,5 +1,12 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-import { RadiusScale, RoleSwatches, ShadowScale, SpacingScale, TypeScale } from "./token-swatches";
+import {
+  ControlScale,
+  RadiusScale,
+  RoleSwatches,
+  ShadowScale,
+  SpacingScale,
+  TypeScale,
+} from "./token-swatches";
 
 <Meta title="Foundations/Tokens" />
 
@@ -8,6 +15,14 @@ import { RadiusScale, RoleSwatches, ShadowScale, SpacingScale, TypeScale } from 
 Every value on this page is read from the built CSS variables, so it shows what products get.
 
 The source files are in `tokens/` (shared scales and role names) and `brands/` (one file per brand). `npm run build:tokens` writes them to `dist/`.
+
+## Control sizes
+
+<ControlScale />
+
+Use `lg` for primary actions and form fields. The compact steps fit dense toolbars and lists. Give small controls at least 44px of space in both directions on touch screens.
+
+Import `foundations.css` from `@bitrate-labs/design-system` for the steps from `--bl-control-xs` to `--bl-control-xl`. Pair them with local colours or a palette from the same package, such as `palettes/drasil.css`.
 
 ## Colour roles
 

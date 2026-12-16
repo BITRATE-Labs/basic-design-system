@@ -79,6 +79,32 @@ export function TypeScale() {
   );
 }
 
+const controlSteps = ["xs", "sm", "md", "lg", "xl"] as const;
+const controlNames = controlSteps.map((step) => `--bl-control-${step}`);
+
+export function ControlScale() {
+  const [ref, values] = useComputedVars(controlNames);
+  return (
+    <div ref={ref} className="not-prose flex flex-wrap items-end gap-x-2 gap-y-4 sm:gap-x-6">
+      {controlNames.map((name, i) => (
+        <div key={name} className="flex flex-col gap-1">
+          <span
+            aria-hidden="true"
+            className="bg-primary"
+            style={{
+              width: `var(${name})`,
+              height: `var(${name})`,
+              borderRadius: "var(--bl-control-radius)",
+            }}
+          />
+          <span className="font-mono text-sm">{controlSteps[i]}</span>
+          <span className="text-xs text-muted-foreground">{values[name]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const spacingSteps = [1, 2, 3, 4, 6, 8, 12, 16];
 
 export function SpacingScale() {

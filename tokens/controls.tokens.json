@@ -1,0 +1,86 @@
+{
+  "$description": "Control sizes, action icons and focus treatment shared by the product themes. Sizes follow the root type scale. The touch minimum and focus lines stay in CSS pixels.",
+  "control": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "2rem",
+      "$description": "Compact toolbar"
+    },
+    "sm": {
+      "$value": "2.25rem",
+      "$description": "Dense list"
+    },
+    "md": {
+      "$value": "2.5rem",
+      "$description": "Regular action"
+    },
+    "lg": {
+      "$value": "2.75rem",
+      "$description": "Primary actions and form controls"
+    },
+    "xl": {
+      "$value": "3rem",
+      "$description": "Large action"
+    },
+    "gap": {
+      "$value": "0.5rem"
+    },
+    "padding-x": {
+      "$value": "1rem"
+    },
+    "radius": {
+      "$value": "0.5rem"
+    },
+    "border-width": {
+      "$value": "1px"
+    },
+    "weight": {
+      "$type": "number",
+      "$value": 600
+    },
+    "disabled-opacity": {
+      "$type": "number",
+      "$value": 0.55
+    }
+  },
+  "target": {
+    "touch": {
+      "$type": "dimension",
+      "$value": "44px",
+      "$description": "Minimum for coarse pointers. Use max() with the chosen size."
+    }
+  },
+  "icon": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "1rem"
+    },
+    "md": {
+      "$value": "1.125rem"
+    },
+    "lg": {
+      "$value": "1.25rem"
+    }
+  },
+  "field": {
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    }
+  },
+  "panel": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    }
+  },
+  "focus": {
+    "$type": "dimension",
+    "width": {
+      "$value": "2px"
+    },
+    "offset": {
+      "$value": "2px"
+    }
+  }
+}

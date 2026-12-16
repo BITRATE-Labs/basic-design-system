@@ -22,7 +22,7 @@
         "$value": "#0c1220"
       },
       "primary": {
-        "$value": "#2563eb"
+        "$value": "#2460e5"
       },
       "primary-foreground": {
         "$value": "#f8fafc"
@@ -55,7 +55,7 @@
         "$value": "rgba(15, 23, 42, 0.16)"
       },
       "input": {
-        "$value": "rgba(15, 23, 42, 0.28)"
+        "$value": "rgba(15, 23, 42, 0.48)"
       },
       "ring": {
         "$value": "#2563eb"
@@ -168,7 +168,7 @@
         "$value": "rgba(229, 235, 244, 0.14)"
       },
       "input": {
-        "$value": "rgba(229, 235, 244, 0.24)"
+        "$value": "rgba(229, 235, 244, 0.4)"
       },
       "ring": {
         "$value": "#8ed8ff"

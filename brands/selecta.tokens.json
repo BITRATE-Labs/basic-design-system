@@ -1,0 +1,247 @@
+{
+  "$description": "Dark library surfaces and mint actions from the music library. The light palette is a companion for previews. The app uses dark mode.",
+  "color": {
+    "light": {
+      "background": {
+        "$value": "#f3f7f6"
+      },
+      "foreground": {
+        "$value": "#101417"
+      },
+      "card": {
+        "$value": "#ffffff"
+      },
+      "card-foreground": {
+        "$value": "#101417"
+      },
+      "popover": {
+        "$value": "#ffffff"
+      },
+      "popover-foreground": {
+        "$value": "#101417"
+      },
+      "primary": {
+        "$value": "#136845"
+      },
+      "primary-foreground": {
+        "$value": "#ffffff"
+      },
+      "primary-text": {
+        "$value": "#0b5438"
+      },
+      "secondary": {
+        "$value": "#e1eae6"
+      },
+      "secondary-foreground": {
+        "$value": "#101417"
+      },
+      "muted": {
+        "$value": "#e8efed"
+      },
+      "muted-foreground": {
+        "$value": "#485a54"
+      },
+      "accent": {
+        "$value": "#f3f7f6"
+      },
+      "accent-foreground": {
+        "$value": "#101417"
+      },
+      "destructive": {
+        "$value": "#a83540"
+      },
+      "border": {
+        "$value": "#b4c7c1"
+      },
+      "input": {
+        "$value": "#7c9088"
+      },
+      "ring": {
+        "$value": "#136845"
+      },
+      "success": {
+        "$value": "#136845"
+      },
+      "success-foreground": {
+        "$value": "#ffffff"
+      },
+      "warning": {
+        "$value": "#875100"
+      },
+      "warning-foreground": {
+        "$value": "#ffffff"
+      },
+      "info": {
+        "$value": "#275d9d"
+      },
+      "info-foreground": {
+        "$value": "#ffffff"
+      },
+      "success-soft": {
+        "$value": "#e0f9ef"
+      },
+      "success-soft-foreground": {
+        "$value": "#0b5438"
+      },
+      "success-line": {
+        "$value": "#308064"
+      },
+      "warning-soft": {
+        "$value": "#fff3da"
+      },
+      "warning-soft-foreground": {
+        "$value": "#774400"
+      },
+      "warning-line": {
+        "$value": "#a47020"
+      },
+      "info-soft": {
+        "$value": "#e8f2ff"
+      },
+      "info-soft-foreground": {
+        "$value": "#204b80"
+      },
+      "info-line": {
+        "$value": "#4477a6"
+      },
+      "destructive-soft": {
+        "$value": "#ffebed"
+      },
+      "destructive-soft-foreground": {
+        "$value": "#922f39"
+      },
+      "destructive-line": {
+        "$value": "#b84b54"
+      }
+    },
+    "dark": {
+      "background": {
+        "$value": "#101417"
+      },
+      "foreground": {
+        "$value": "#f0f4f5"
+      },
+      "card": {
+        "$value": "#191f24"
+      },
+      "card-foreground": {
+        "$value": "#f0f4f5"
+      },
+      "popover": {
+        "$value": "#191f24"
+      },
+      "popover-foreground": {
+        "$value": "#f0f4f5"
+      },
+      "primary": {
+        "$value": "#7ce7b8"
+      },
+      "primary-foreground": {
+        "$value": "#101a16"
+      },
+      "primary-text": {
+        "$value": "#a0f2ce"
+      },
+      "secondary": {
+        "$value": "#29323b"
+      },
+      "secondary-foreground": {
+        "$value": "#f0f4f5"
+      },
+      "muted": {
+        "$value": "#141a1f"
+      },
+      "muted-foreground": {
+        "$value": "#adb9c3"
+      },
+      "accent": {
+        "$value": "#34414c"
+      },
+      "accent-foreground": {
+        "$value": "#f0f4f5"
+      },
+      "destructive": {
+        "$value": "#ffaaaa"
+      },
+      "border": {
+        "$value": "#343e46"
+      },
+      "input": {
+        "$value": "#626e78"
+      },
+      "ring": {
+        "$value": "#7ce7b8"
+      },
+      "success": {
+        "$value": "#7ce7b8"
+      },
+      "success-foreground": {
+        "$value": "#101a16"
+      },
+      "warning": {
+        "$value": "#ffda94"
+      },
+      "warning-foreground": {
+        "$value": "#241b0b"
+      },
+      "info": {
+        "$value": "#92c6ff"
+      },
+      "info-foreground": {
+        "$value": "#101417"
+      },
+      "success-soft": {
+        "$value": "#24453b"
+      },
+      "success-soft-foreground": {
+        "$value": "#a0f2ce"
+      },
+      "success-line": {
+        "$value": "#3c916e"
+      },
+      "warning-soft": {
+        "$value": "#3b311e"
+      },
+      "warning-soft-foreground": {
+        "$value": "#ffda94"
+      },
+      "warning-line": {
+        "$value": "#a78541"
+      },
+      "info-soft": {
+        "$value": "#1b334a"
+      },
+      "info-soft-foreground": {
+        "$value": "#92c6ff"
+      },
+      "info-line": {
+        "$value": "#517eb1"
+      },
+      "destructive-soft": {
+        "$value": "#382326"
+      },
+      "destructive-soft-foreground": {
+        "$value": "#ffaaaa"
+      },
+      "destructive-line": {
+        "$value": "#ae5258"
+      }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "sans": {
+      "$value": ["ui-sans-serif", "system-ui", "sans-serif"]
+    },
+    "display": {
+      "$value": ["ui-sans-serif", "system-ui", "sans-serif"]
+    },
+    "mono": {
+      "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"]
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$value": "0.5rem"
+  }
+}

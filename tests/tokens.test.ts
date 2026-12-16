@@ -1,8 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import Color from "colorjs.io";
 import { describe, expect, it } from "vitest";
 
+import { scales } from "../dist/tokens";
+
+const requireFromPackage = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, "..");
 const roles = JSON.parse(readFileSync(path.join(root, "tokens/roles.tokens.json"), "utf8"));
 const colorRoles = Object.keys(roles.color).filter((k) => !k.startsWith("$"));
@@ -46,30 +50,6 @@ describe.each(brandNames)("brand %s", (brand) => {
 
 // WCAG AA contrast (4.5:1) for every role/-foreground pair, plus the role-as-text
 // pairs listed in contrastPairs.
-// Real product colours that fall short stay as the product has them and are listed
-// here, keyed "brand:mode:background/foreground", so the owner can decide. Values
-// derived for this design system must pass and never go in this list.
-const contrastAllowlist: Record<string, string> = {
-  // shadcn/ui stock neutral muted text on muted.
-  "basic:light:muted/muted-foreground": "shadcn neutral value, 4.34:1",
-  // Mantine's default dimmed text (gray.6) on the light surfaces.
-  "chronote:light:muted/muted-foreground": "Mantine dimmed gray.6, 3.18:1",
-  "chronote:light:background/muted-foreground": "Mantine dimmed gray.6, 3.15:1",
-  // White label on the dark-mode primary shade (brand.5).
-  "chronote:dark:primary/primary-foreground": "Mantine filled button, 3.71:1",
-  "chronote:light:card/muted-foreground": "Mantine dimmed gray.6 on white, 3.32:1",
-  "chronote:dark:card/muted-foreground": "Mantine dimmed text on dark.6 surface, 3.53:1",
-  // Mantine red.6 / red.5 as error text.
-  "chronote:light:background/destructive": "Mantine red.6, 3.12:1",
-  "chronote:light:card/destructive": "Mantine red.6 on white, 3.28:1",
-  // Brand indigo as link text and as the selected sliding tab label on the light page.
-  "chronote:light:background/primary": "product brand indigo, 4.35:1",
-  // The product's destructive red used as error text.
-  "perkcord:light:background/destructive": "product destructive red, 3.57:1",
-  "perkcord:light:card/destructive": "product destructive red on white, 3.78:1",
-  // Product blue as link text and as the selected sliding tab label on the light page.
-  "vrdex:light:background/primary": "product primary blue, 4.40:1",
-};
 
 function contrastPairs(vars: Record<string, string>): [string, string][] {
   const pairs = Object.keys(vars)
@@ -87,6 +67,7 @@ function contrastPairs(vars: Record<string, string>): [string, string][] {
     ["--background", "--destructive"],
     ["--card", "--destructive"],
     ["--background", "--primary"],
+    ["--card", "--primary"],
   ];
 }
 
@@ -109,9 +90,7 @@ describe.each(brandNames)("brand %s contrast", (brand) => {
     const failures: string[] = [];
     for (const { key, bg, fg } of checks) {
       const ratio = bg.contrast(fg, "WCAG21");
-      const allowed = key in contrastAllowlist;
-      if (ratio < 4.5 && !allowed) failures.push(`${key} ${ratio.toFixed(2)}:1`);
-      if (ratio >= 4.5 && allowed) failures.push(`${key} passes; remove it from the allowlist`);
+      if (ratio < 4.5) failures.push(`${key} ${ratio.toFixed(2)}:1`);
     }
     expect(failures).toEqual([]);
   });
@@ -119,9 +98,8 @@ describe.each(brandNames)("brand %s contrast", (brand) => {
 
 // Non-text contrast (WCAG 1.4.11, 3:1) for the colours theme CSS draws as indicators:
 // the focus outline on every surface it can sit on (a menu item's highlight is --accent,
-// a tabs list is --muted), each status line on the page and on cards, and the slider track. These roles are
-// derived for this design system, so nothing here is allowlisted. A translucent ring is
-// measured composited over each surface.
+// a tabs list is --muted), input and status lines on the page and cards, and the slider track.
+// Composite translucent values over the surface below.
 describe.each(brandNames)("brand %s indicators", (brand) => {
   it.each(["light", "dark"])("%s mode reaches 3:1", (mode) => {
     const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
@@ -142,6 +120,8 @@ describe.each(brandNames)("brand %s indicators", (brand) => {
     };
     for (const surface of ["background", "card", "popover", "muted", "accent"])
       check(`${surface}/ring`, painted(vars["--ring"]), painted(vars[`--${surface}`]));
+    for (const surface of ["background", "card"])
+      check(`${surface}/input`, painted(vars["--input"]), painted(vars[`--${surface}`]));
     // The slider track (tokens/css) on the surfaces a slider sits on.
     for (const surface of ["background", "card", "muted"])
       check(
@@ -241,9 +221,11 @@ describe("ruled list", () => {
 // <Button variant="outline" data-tone="primary"> (tokens/css/colour-focus-touch.css): text in
 // --primary-text on its resting fill (--background light, 30% --input over the surface dark)
 // and on the hover fill (--wash-tone of primary over it: 10%, 12% under more contrast), border
-// in --primary, on the page and on cards. --primary-text is derived, so nothing is allowlisted.
+// in --primary, on the page and on cards. Check both hover intensities.
 describe("primary tone", () => {
   const focusCss = readFileSync(path.join(root, "tokens/css/colour-focus-touch.css"), "utf8");
+  const hoverShare =
+    Number(focusCss.match(/var\(--primary\) (\d+)%, var\(--foreground\)/)![1]) / 100;
   const shares = [...focusCss.matchAll(/--wash-tone: (\d+)%/g)].map((m) => Number(m[1]) / 100);
   expect(shares.length).toBe(2);
   const fill = Number(focusCss.match(/var\(--input\) (\d+)%, transparent/)![1]) / 100;
@@ -259,6 +241,9 @@ describe("primary tone", () => {
             : `[data-brand="${brand}"].dark, .dark [data-brand="${brand}"]`,
         ) ?? {};
       const primary = painted(vars["--primary"]);
+      const hover = painted(vars["--foreground"]).mix(primary, hoverShare, { space: "srgb" });
+      const label = painted(vars["--primary-foreground"]);
+      expect(hover.contrast(label, "WCAG21"), "Filled action hover").toBeGreaterThanOrEqual(4.5);
       const text = painted(vars["--primary-text"]);
       const failures: string[] = [];
       for (const surface of ["background", "card"]) {
@@ -270,6 +255,9 @@ describe("primary tone", () => {
           opaque.alpha = 1;
           rest = under.mix(opaque, input.alpha * fill, { space: "srgb" });
         }
+        const field = mode === "dark" ? rest : under;
+        const placeholder = field.contrast(painted(vars["--muted-foreground"]), "WCAG21");
+        if (placeholder < 4.5) failures.push(`${surface} placeholder ${placeholder.toFixed(2)}:1`);
         const fills: [string, Color][] = [
           ["rest", rest],
           ...shares.map((s): [string, Color] => [
@@ -289,17 +277,74 @@ describe("primary tone", () => {
   );
 });
 
+// A consumer with a local theme must be able to import either sheet in isolation.
+function exportedCss(name: string) {
+  return readFileSync(requireFromPackage.resolve("@bitrate-labs/design-system/" + name), "utf8");
+}
+
+it("matches the JS scales without installing a reset or an unprefixed theme", () => {
+  const css = exportedCss("foundations.css");
+  const blocks = parseBlocks(css.split("@media")[0]);
+  const expected = Object.fromEntries(
+    Object.entries(scales).map(([key, value]) => ["--bl-" + key.slice(2), String(value)]),
+  );
+  expect([...blocks.keys()]).toEqual([":root"]);
+  expect(blocks.get(":root")).toEqual(expected);
+  const controls = JSON.parse(
+    readFileSync(path.join(root, "tokens/controls.tokens.json"), "utf8"),
+  ) as Record<string, Record<string, { $value: number | string }>>;
+  for (const [group, steps] of Object.entries(controls)) {
+    if (group.startsWith("$")) continue;
+    for (const [name, step] of Object.entries(steps)) {
+      if (name.startsWith("$")) continue;
+      expect(scales).toHaveProperty(`--${group}-${name}`, step.$value);
+    }
+  }
+  expect(scales["--target-touch"]).toBe("44px");
+  expect(scales["--focus-width"]).toBe("2px");
+  const sizes = [
+    "--control-xs",
+    "--control-sm",
+    "--control-md",
+    "--control-lg",
+    "--control-xl",
+  ] as const;
+  expect(sizes.map((key) => scales[key])).toEqual(["2rem", "2.25rem", "2.5rem", "2.75rem", "3rem"]);
+});
+
+it.each(brandNames)(
+  "%s exposes the same colour roles to products that own their mode switch",
+  (brand) => {
+    const palette = parseBlocks(exportedCss("palettes/" + brand + ".css"));
+    const source = parseBlocks(exportedCss("brands/" + brand + ".css"));
+    const expected: Record<string, string> = {};
+    for (const mode of ["light", "dark"]) {
+      const selector = '[data-brand="' + brand + '"]';
+      const colors = source.get(
+        mode === "light" ? selector : selector + ".dark, .dark " + selector,
+      );
+      for (const role of colorRoles) {
+        expected["--bl-" + mode + "-" + role] = colors!["--" + role];
+      }
+    }
+    expect([...palette.keys()]).toEqual([":root"]);
+    expect(palette.get(":root")).toEqual(expected);
+  },
+);
+
 // ---- Motion ------------------------------------------------------------------------------
 // Reduced motion collapses every motion token, under the media query and data-motion="reduce".
-it("collapses every motion token under reduced motion", () => {
-  const css = readFileSync(path.join(root, "dist/tokens.css"), "utf8");
-  const scales = JSON.parse(readFileSync(path.join(root, "tokens/scales.tokens.json"), "utf8"));
-  const names = [
-    ...Object.keys(scales.duration)
-      .filter((k) => !k.startsWith("$"))
-      .map((k) => `--duration-${k}`),
-    ...Object.keys(scales.motion).map((k) => `--motion-${k}`),
-  ];
+it.each([
+  ["tokens.css", "--"],
+  ["foundations.css", "--bl-"],
+])("%s collapses every motion token under reduced motion", (sheet, prefix) => {
+  const css = exportedCss(sheet);
+  const source = JSON.parse(readFileSync(path.join(root, "tokens/scales.tokens.json"), "utf8"));
+  const names = ["duration", "motion"].flatMap((group) =>
+    Object.keys(source[group])
+      .filter((key) => !key.startsWith("$"))
+      .map((key) => `${prefix}${group}-${key}`),
+  );
   const media = css.match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/)?.[1];
   const forced = css.match(/\[data-motion="reduce"\] \{([^}]*)\}/)?.[1];
   for (const body of [media, forced]) {
@@ -364,13 +409,7 @@ describe("surfaces", () => {
 // Page text over the perkcord backdrop. axe cannot measure text on a gradient (it reports it
 // "incomplete"), so the backdrop's extreme points are composited here from its known stops
 // and checked against the roles used as page text. Each point names the literal it is built
-// from, and the first test fails if the backdrop stops using it. Perkcord's own scene values
-// that fall short stay as the product has them, listed with their ratio (Foundations / Surfaces).
-const backdropAllowlist: Record<string, string> = {
-  "perkcord:light:sky-top/destructive": "product destructive red over the sky, 2.88:1",
-  "perkcord:light:tree-line/destructive": "product destructive red over the tree line, 2.72:1",
-};
-
+// from, and the first test fails if the backdrop stops using it.
 type BackdropPoint = {
   name: string;
   literal: string;
@@ -418,9 +457,7 @@ describe.each(glass)("brand %s page text over the backdrop", (brand) => {
       for (const role of ["foreground", "muted-foreground", "destructive", "primary"]) {
         const key = `${brand}:${mode}:${point.name}/${role}`;
         const ratio = shown.contrast(painted(vars[`--${role}`]), "WCAG21");
-        const allowed = key in backdropAllowlist;
-        if (ratio < 4.5 && !allowed) failures.push(`${key} ${ratio.toFixed(2)}:1`);
-        if (ratio >= 4.5 && allowed) failures.push(`${key} passes; remove it from the allowlist`);
+        if (ratio < 4.5) failures.push(`${key} ${ratio.toFixed(2)}:1`);
       }
     }
     expect(failures).toEqual([]);

@@ -5,6 +5,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../dist/tokens.css";
+@import "../dist/foundations.css";
 @import "../dist/brands.css";
 @import "../dist/theme.css";
 

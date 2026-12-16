@@ -35,16 +35,9 @@ Glass only reads as glass when something is behind it. Put `data-surface-backdro
 </html>
 ```
 
-## Known contrast over the backdrop
+## Contrast over the backdrop
 
-axe cannot measure text on a gradient, so `tests/tokens.test.ts` composites the backdrop's extreme points from its stops and checks the roles used as page text. Perkcord's destructive red, already below 4.5:1 on its plain page (3.57:1), falls further over the scene. It stays as the product has it and is listed in the test's backdrop allowlist:
-
-| Pair (perkcord light)                                   | Ratio  |
-| ------------------------------------------------------- | ------ |
-| `--destructive` text over the sky's top under the scrim | 2.88:1 |
-| `--destructive` text over the tree line under the scrim | 2.72:1 |
-
-Foreground, muted and primary text reach 4.5:1 at every point in both modes (primary lowest, 4.53:1 over the light tree line). Field errors and invalid labels are the affected text; on a card they sit on the card's fill instead.
+Gradient checks need the colour behind the text. The token tests composite the sky and tree line with the page scrim, then check foreground, muted, primary and destructive text at each sample. Each must reach 4.5:1 in both modes.
 
 ## Long lists
 

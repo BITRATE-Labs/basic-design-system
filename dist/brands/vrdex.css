@@ -6,7 +6,7 @@
   --card-foreground: #0c1220;
   --popover: #f8fafc;
   --popover-foreground: #0c1220;
-  --primary: #2563eb;
+  --primary: #2460e5;
   --primary-foreground: #f8fafc;
   --primary-text: #2258cd;
   --secondary: #f8fafc;
@@ -17,7 +17,7 @@
   --accent-foreground: #0c1220;
   --destructive: #b4232f;
   --border: rgba(15, 23, 42, 0.16);
-  --input: rgba(15, 23, 42, 0.28);
+  --input: rgba(15, 23, 42, 0.48);
   --ring: #2563eb;
   --success: #167340;
   --success-foreground: #f8fafc;
@@ -61,7 +61,7 @@
   --accent-foreground: #f5f7fb;
   --destructive: #ff8a8a;
   --border: rgba(229, 235, 244, 0.14);
-  --input: rgba(229, 235, 244, 0.24);
+  --input: rgba(229, 235, 244, 0.4);
   --ring: #8ed8ff;
   --success: #8ee6ae;
   --success-foreground: #08090d;

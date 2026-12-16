@@ -20,6 +20,15 @@
   --wash-tone: 10%; /* Perkcord's primary-tone hover: share of primary over the resting fill */
 }
 
+/* Fading a filled action over the page loses label contrast. Use an opaque
+   tint and match the stock utility classes so a replacement hover still wins. */
+@media (hover: hover) {
+  .group\/button.bg-primary.text-primary-foreground.hover\:bg-primary\/80:hover,
+  a.group\/badge.bg-primary.text-primary-foreground.\[a\]\:hover\:bg-primary\/80:hover {
+    background-color: color-mix(in srgb, var(--primary) 92%, var(--foreground));
+  }
+}
+
 /* --- Status: soft wash, line and text roles ------------------------------------------ */
 
 /* The destructive Button, Badge and menu item read the soft roles instead of the

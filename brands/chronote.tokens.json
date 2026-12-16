@@ -22,7 +22,7 @@
         "$value": "#000000"
       },
       "primary": {
-        "$value": "#5e64f2"
+        "$value": "#5b61ed"
       },
       "primary-foreground": {
         "$value": "#ffffff"
@@ -40,7 +40,7 @@
         "$value": "#f8fafe"
       },
       "muted-foreground": {
-        "$value": "#868e96"
+        "$value": "#697078"
       },
       "accent": {
         "$value": "#f7f7fe"
@@ -49,13 +49,13 @@
         "$value": "#000000"
       },
       "destructive": {
-        "$value": "#fa5252"
+        "$value": "#c83c3c"
       },
       "border": {
         "$value": "#e9ecef"
       },
       "input": {
-        "$value": "#ced4da"
+        "$value": "#8a8e92"
       },
       "ring": {
         "$value": "#5e64f2"
@@ -135,13 +135,13 @@
         "$value": "#c9c9c9"
       },
       "primary": {
-        "$value": "#6f75ff"
+        "$value": "#858bff"
       },
       "primary-foreground": {
-        "$value": "#ffffff"
+        "$value": "#0b1020"
       },
       "primary-text": {
-        "$value": "#9aa4e7"
+        "$value": "#b3bbff"
       },
       "secondary": {
         "$value": "#3b3b3b"
@@ -153,7 +153,7 @@
         "$value": "#121826"
       },
       "muted-foreground": {
-        "$value": "#828282"
+        "$value": "#b4b4b4"
       },
       "accent": {
         "$value": "#313238"
@@ -168,7 +168,7 @@
         "$value": "#424242"
       },
       "input": {
-        "$value": "#424242"
+        "$value": "#797979"
       },
       "ring": {
         "$value": "#6f75ff"
