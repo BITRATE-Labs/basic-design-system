@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import ts from "typescript";
 
+// Generated scales and palettes start with an unconditional :root block.
+// A reference, comment or reduced-motion override cannot supply a default.
+export function checkRootTokens(sheet, before, after) {
+  const names = (css) => {
+    const root = css.replace(/\/\*.*?\*\//gs, "").match(/^\s*:root\s*\{([^{}]*)\}/);
+    assert.ok(root, `Missing default :root in ${sheet}`);
+    const declarations = root[1].matchAll(/(?:^|;)\s*(--[\w-]+)\s*:\s*[^;\s]/g);
+    return new Set(Array.from(declarations, (match) => match[1]));
+  };
+  const current = names(after);
+  for (const token of names(before)) {
+    assert.ok(current.has(token), `${sheet} lost ${token}`);
+  }
+}
+
 // Assignability alone misses optional props (excess-property checks) and
 // type-only exports, which are absent from typeof import(...).
 export function checkExports(checker, before, after) {

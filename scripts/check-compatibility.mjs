@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { checkExports, requiredPackages } from "./component-compatibility.mjs";
+import { checkExports, checkRootTokens, requiredPackages } from "./component-compatibility.mjs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -63,6 +63,11 @@ try {
     'type Scales = Accepts<Shape<OldTokens["scales"]>, NewTokens["scales"]>;',
   ];
   const files = git("ls-tree", "-r", "--name-only", tag, "dist").split("\n");
+  for (const file of files.filter((f) => /^dist\/(foundations|palettes\/[\w-]+)\.css$/.test(f))) {
+    const sheet = file.slice(5);
+    const target = new URL(import.meta.resolve(`${pkg.name}/${sheet}`));
+    checkRootTokens(sheet, previous(file), readFileSync(target, "utf8"));
+  }
   const controls = files.filter((file) => /^dist\/ui\/[\w-]+\.js$/.test(file));
   for (const entry of controls) {
     const allowed = requiredPackages(entry, previous);

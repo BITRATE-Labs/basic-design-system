@@ -1,7 +1,24 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import ts from "typescript";
-import { checkExports, requiredPackages } from "../scripts/component-compatibility.mjs";
+import {
+  checkExports,
+  checkRootTokens,
+  requiredPackages,
+} from "../scripts/component-compatibility.mjs";
+
+it("preserves published CSS names on the default root while allowing new values and roles", () => {
+  const before = ":root { --bl-control-lg: 2.75rem; --bl-icon-sm: 1rem; }";
+  const check = (after) => checkRootTokens("foundations.css", before, after);
+  expect(() =>
+    check(":root { --bl-icon-sm: 1rem; --bl-control-lg: 3rem; --bl-new: 1px; }"),
+  ).not.toThrow();
+  expect(() =>
+    check(`/* --bl-control-lg: 2.75rem; */
+:root { --bl-icon-sm: var(--bl-control-lg); }
+@media (pointer: coarse) { :root { --bl-control-lg: 3rem; } }`),
+  ).toThrow("foundations.css lost --bl-control-lg");
+});
 
 const original = `
   type Option = { name: string; selected?: boolean };
