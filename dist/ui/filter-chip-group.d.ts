@@ -1,5 +1,5 @@
 import * as React from "react";
-declare function FilterChipGroup({ ref: forwardedRef, children, emptyFocusRef, "aria-label": ariaLabel, ...props }: React.ComponentProps<"div"> & {
+declare function FilterChipGroup({ ref: forwardedRef, children, emptyFocusRef, "aria-label": ariaLabel, "aria-labelledby": labelledBy, ...props }: React.ComponentProps<"div"> & {
     /** Focused after the last chip or Clear all is used, such as the results heading (give it tabIndex={-1}). */
     emptyFocusRef?: React.RefObject<HTMLElement | null>;
 }): React.JSX.Element;

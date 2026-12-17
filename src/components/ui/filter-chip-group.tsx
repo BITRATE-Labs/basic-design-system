@@ -21,6 +21,7 @@ function FilterChipGroup({
   children,
   emptyFocusRef,
   "aria-label": ariaLabel = "Applied filters",
+  "aria-labelledby": labelledBy,
   ...props
 }: React.ComponentProps<"div"> & {
   /** Focused after the last chip or Clear all is used, such as the results heading (give it tabIndex={-1}). */
@@ -29,6 +30,8 @@ function FilterChipGroup({
   const ref = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(forwardedRef, () => ref.current!, [])
   const [message, setMessage] = React.useState("")
+  // A conditional Clear button renders false when the last chip goes.
+  const hasControls = React.Children.toArray(children).length > 0
   const context = React.useMemo<FilterChipsContextValue>(
     () => ({
       removed(chip, nextMessage) {
@@ -78,8 +81,9 @@ function FilterChipGroup({
     <FilterChipsContext.Provider value={context}>
       <div
         ref={ref}
-        role="group"
-        aria-label={ariaLabel}
+        role={hasControls ? "group" : undefined}
+        aria-label={hasControls ? ariaLabel : undefined}
+        aria-labelledby={hasControls ? labelledBy : undefined}
         tabIndex={-1}
         data-slot="filter-chips"
         {...props}

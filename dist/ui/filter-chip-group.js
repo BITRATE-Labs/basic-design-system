@@ -5,10 +5,12 @@ const FilterChipsContext = React.createContext(null);
 // The applied-filter row. It owns the polite announcement and where focus goes after a chip
 // or the whole row is removed, so keep it mounted when the last chip goes: its live region
 // has to be in the page before the message changes.
-function FilterChipGroup({ ref: forwardedRef, children, emptyFocusRef, "aria-label": ariaLabel = "Applied filters", ...props }) {
+function FilterChipGroup({ ref: forwardedRef, children, emptyFocusRef, "aria-label": ariaLabel = "Applied filters", "aria-labelledby": labelledBy, ...props }) {
     const ref = React.useRef(null);
     React.useImperativeHandle(forwardedRef, () => ref.current, []);
     const [message, setMessage] = React.useState("");
+    // A conditional Clear button renders false when the last chip goes.
+    const hasControls = React.Children.toArray(children).length > 0;
     const context = React.useMemo(() => ({
         removed(chip, nextMessage) {
             const group = ref.current;
@@ -47,7 +49,7 @@ function FilterChipGroup({ ref: forwardedRef, children, emptyFocusRef, "aria-lab
             };
         },
     }), [emptyFocusRef]);
-    return (_jsx(FilterChipsContext.Provider, { value: context, children: _jsxs("div", { ref: ref, role: "group", "aria-label": ariaLabel, tabIndex: -1, "data-slot": "filter-chips", ...props, children: [children, _jsx("span", { role: "status", className: "sr-only", children: message })] }) }));
+    return (_jsx(FilterChipsContext.Provider, { value: context, children: _jsxs("div", { ref: ref, role: hasControls ? "group" : undefined, "aria-label": hasControls ? ariaLabel : undefined, "aria-labelledby": hasControls ? labelledBy : undefined, tabIndex: -1, "data-slot": "filter-chips", ...props, children: [children, _jsx("span", { role: "status", className: "sr-only", children: message })] }) }));
 }
 function useFocusAfterRemoval() {
     // A button can unmount without its group rendering again. By the time this

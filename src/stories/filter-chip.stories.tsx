@@ -116,6 +116,11 @@ export const KeyboardRemoval: Story = {
     // No chip left: focus goes to the heading.
     await expect(canvas.getByRole("heading", { name: "0 filters applied" })).toHaveFocus();
     await expect(status).toHaveTextContent("Good filter removed");
+    await expect(canvas.getByRole("status")).toBe(status);
+    await expect(canvas.queryByRole("group")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Reset sample" }));
+    await expect(canvas.getByRole("group", { name: "Applied filters" })).toBeVisible();
+    await expect(canvas.getByRole("status")).toBe(status);
   },
 };
 

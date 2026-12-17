@@ -101,6 +101,22 @@ it("shares one list container across both import paths and the Item registry cop
   expect(files).toContainEqual({ path: "src/components/ui/item-group.tsx", type: "registry:ui" });
 });
 
+it("keeps announcements without an empty filter group", async () => {
+  const { FilterChipGroup } = await import("../dist/ui/filter-chip-group.js");
+  const html = renderToStaticMarkup(
+    createElement(
+      FilterChipGroup,
+      { "aria-label": "Selected filters", "aria-labelledby": "filter-heading" },
+      [],
+      false,
+    ),
+  );
+  expect(html).toContain('role="status"');
+  expect(html).not.toContain('role="group"');
+  expect(html).not.toContain("Selected filters");
+  expect(html).not.toContain("aria-labelledby");
+});
+
 it("shares filter behavior with native buttons in a React-only import", async () => {
   const entry = read(resolve("ui/filter-chip-group"));
   for (const [, dependency] of entry.matchAll(/from "([^"]+)"/g)) {
