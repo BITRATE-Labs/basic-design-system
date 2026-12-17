@@ -1328,3 +1328,64 @@
     padding-inline-start: var(--ruled-pad-inline);
   }
 }
+
+/* tokens/css/touch.css */
+/* Opt in on one row at a time. The same controls must work on a laptop with
+   both a mouse and a touchscreen, whichever one is the primary pointer. */
+@media (pointer: coarse), (any-pointer: coarse) {
+  /* Give each action its own space in the layout, including the button beside
+     a field. Keep the theme's invisible extension inside the new box. */
+  [data-bl-touch="size"] > :is(button, a[href], .group\/button, input),
+  :is(
+      [data-bl-touch="size"][data-slot="input-group"],
+      [data-bl-touch="size"] > [data-slot="input-group"]
+    )
+    > [data-slot="input-group-addon"]
+    > .group\/button,
+  :is(
+      [data-bl-touch="size"][data-slot="input-group"],
+      [data-bl-touch="size"] > [data-slot="input-group"]
+    )
+    > input {
+    --touch-target-min: var(--bl-target-touch, 44px);
+    min-inline-size: var(--touch-target-min);
+    min-block-size: var(--touch-target-min);
+  }
+
+  :is(
+    [data-bl-touch="size"][data-slot="input-group"],
+    [data-bl-touch="size"] > [data-slot="input-group"]
+  ) {
+    block-size: auto;
+    /* A touchscreen can redirect taps near the field edge to an adjacent Clear
+       button even when the boxes do not overlap. */
+    column-gap: var(--bl-control-gap, 0.5rem);
+  }
+
+  :is(
+      [data-bl-touch="size"][data-slot="input-group"],
+      [data-bl-touch="size"] > [data-slot="input-group"]
+    )
+    > [data-slot="input-group-addon"][data-align^="inline-"]:has(> .group\/button) {
+    /* Match the stock inline inset (0.5rem padding minus the 0.3rem overhang). */
+    padding-block: 0.2rem;
+  }
+
+  /* Preserve visible sizes in a row of stock Buttons. Two adjacent 1.5rem
+     icons need a full target minus one icon between them, on both axes. */
+  [data-bl-touch="space"] {
+    gap: max(var(--bl-control-gap, 0.5rem), var(--bl-target-touch, 44px) - 1.5rem);
+  }
+
+  [data-bl-touch="space"] > :is(button, a[href], .group\/button) {
+    --touch-target-min: var(--bl-target-touch, 44px);
+    position: relative;
+  }
+
+  [data-bl-touch="space"] > :is(button, a[href], .group\/button)::after {
+    content: "";
+    position: absolute;
+    inset-inline: min(0px, calc((100% - var(--touch-target-min)) / 2));
+    inset-block: min(0px, calc((100% - var(--touch-target-min)) / 2));
+  }
+}

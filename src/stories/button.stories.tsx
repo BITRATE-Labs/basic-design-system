@@ -28,12 +28,17 @@ export const Default: Story = {};
 /** The stock variants, plus the primary tone: `data-tone="primary"` on an outline Button (or on a link styled with `buttonVariants({ variant: "outline" })`) draws a page's second action in the brand colour beside its one filled primary. */
 export const Variants: Story = {
   render: (args) => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-bl-touch="size" className="flex flex-wrap items-center gap-2">
       <Button {...args}>Default</Button>
       <Button {...args} variant="outline">
         Outline
       </Button>
-      <Button {...args} variant="outline" data-tone="primary">
+      <Button
+        {...args}
+        variant="outline"
+        data-tone="primary"
+        className="h-auto min-h-8 max-w-full py-1 whitespace-normal wrap-anywhere"
+      >
         Outline, primary tone
       </Button>
       <Button {...args} variant="secondary">
@@ -54,7 +59,7 @@ export const Variants: Story = {
 
 export const Sizes: Story = {
   render: (args) => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-bl-touch="space" className="flex flex-wrap items-center gap-2">
       <Button {...args} size="xs">
         Extra small
       </Button>
@@ -83,7 +88,7 @@ export const Sizes: Story = {
 
 export const WithIcons: Story = {
   render: (args) => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-bl-touch="size" className="flex flex-wrap items-center gap-2">
       <Button {...args}>
         <PlusIcon data-icon="inline-start" />
         New item
@@ -103,7 +108,7 @@ export const WithIcons: Story = {
 export const Disabled: Story = {
   tags: ["!dev", "!autodocs"],
   render: (args) => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-bl-touch="size" className="flex flex-wrap items-center gap-2">
       <Button {...args} disabled>
         Default
       </Button>

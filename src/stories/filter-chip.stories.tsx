@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState } from "react";
+import { createRef, useRef, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { Button } from "@/components/ui/button";
 import { FilterChip, FilterChips, FilterChipsClear } from "@/components/ui/filter-chip";
@@ -30,7 +30,7 @@ function AppliedFilters({ filters, className }: { filters: string[]; className?:
       <h2 ref={heading} tabIndex={-1} className="text-sm font-semibold outline-none">
         {applied.length} {applied.length === 1 ? "filter" : "filters"} applied
       </h2>
-      <FilterChips emptyFocusRef={heading} className={className}>
+      <FilterChips data-bl-touch="size" emptyFocusRef={heading} className={className}>
         {applied.map((filter) => (
           <FilterChip
             key={filter}
@@ -185,17 +185,22 @@ function DeferredList() {
   );
 }
 
+const deferredGroup = createRef<HTMLDivElement>();
+
 export const DeferredRemoval: Story = {
   tags: ["!dev", "!autodocs"],
   render: () => (
     <>
       <p>Results</p>
-      <FilterChips>
+      <FilterChips ref={deferredGroup}>
         <DeferredList />
       </FilterChips>
     </>
   ),
   play: async ({ canvas, userEvent }) => {
+    await expect(deferredGroup.current).toBe(
+      canvas.getByRole("group", { name: "Applied filters" }),
+    );
     const start = async () => {
       const category = canvas.getByRole("button", { name: "Remove filter: Lighting" });
       category.focus();
