@@ -53,7 +53,16 @@ export async function openModal(
 }
 
 export async function expectClosed(slot: "tooltip-content" | "popover-content") {
-  await waitFor(() => expect(document.querySelector(`[data-slot=${slot}]`)).toBeNull());
+  const selector = `[data-slot=${slot}]`;
+  // Base UI keeps the popup mounted during exit. Check dismissal first, then wait for
+  // the animation separately so a slow frame cannot use up the removal check timeout.
+  await waitFor(() => expect(document.querySelector(`${selector}[data-open]`)).toBeNull());
+  const closing = document.querySelector(selector);
+  if (closing) {
+    // Unmounting can cancel an animation. The portal must disappear in either case.
+    await Promise.allSettled(closing.getAnimations().map((a) => a.finished));
+  }
+  await waitFor(() => expect(document.querySelector(selector)).toBeNull());
 }
 
 // The browser's own hit test at the centre and near each corner of the popup: points
