@@ -26,7 +26,8 @@
  * - Spinner stands in for the product's three bouncing dots over loading results.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, within } from "storybook/test";
+import { expectClosed, findTooltip } from "@/stories/popup-test-utils";
 import { PlusIcon, SearchIcon } from "lucide-react";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "cn";
@@ -558,9 +559,8 @@ export const ListingChecks: Story = {
     ).toBe(condition);
     await userEvent.click(condition);
     await userEvent.unhover(condition);
-    const popup = () => doc.querySelector('[data-slot="tooltip-content"]');
-    await waitFor(() => expect(popup()).toHaveTextContent("Like new"));
+    await findTooltip("Like new");
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(popup()).toBeNull());
+    await expectClosed("tooltip-content");
   },
 };
