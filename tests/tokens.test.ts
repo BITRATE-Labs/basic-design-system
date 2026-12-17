@@ -300,8 +300,13 @@ it("matches the JS scales without installing a reset or an unprefixed theme", ()
       expect(scales).toHaveProperty(`--${group}-${name}`, step.$value);
     }
   }
+  // Tailwind utilities multiply this step across every layout.
+  expect(scales["--spacing"]).toBe("0.25rem");
+  expect(scales["--control-radius"]).toBe("0.5rem");
+  expect(scales["--panel-radius"]).toBe("0.75rem");
   expect(scales["--target-touch"]).toBe("44px");
   expect(scales["--focus-width"]).toBe("2px");
+  expect(scales["--focus-offset"]).toBe("2px");
   const sizes = [
     "--control-xs",
     "--control-sm",
