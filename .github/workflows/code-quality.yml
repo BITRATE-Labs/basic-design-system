@@ -1,0 +1,67 @@
+name: Code quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - edited
+      - labeled
+      - unlabeled
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    if: github.event_name == 'pull_request'
+    name: Code quality ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: BASIC-BIT/quality-ratchet@394db0993b260c864603507c87fad991512d2d63 # v1.2.0
+        with:
+          github-token: ${{ github.token }}
+          repository-path: ${{ github.workspace }}
+
+  direct:
+    name: Main branch quality ratchet
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BASIC-BIT/quality-ratchet
+          ref: 394db0993b260c864603507c87fad991512d2d63 # v1.2.0
+          path: checker
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.1"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+        working-directory: checker
+      - name: Compare this push with the previous main commit
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          git -C source merge-base --is-ancestor "$BASE" HEAD
+          node checker/bin/quality-ratchet.mjs check --repo "$GITHUB_WORKSPACE/source" --base "$BASE"
