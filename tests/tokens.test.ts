@@ -33,9 +33,26 @@ function parseBlocks(css: string): Map<string, Record<string, string>> {
   return blocks;
 }
 
+function brandBlocks(brand: string) {
+  return parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
+}
+
+const brandModes = brandNames.flatMap((b) => ["light", "dark"].map((m) => [b, m]));
+
+function brandVariables(brand: string, mode: string) {
+  const blocks = brandBlocks(brand);
+  return (
+    blocks.get(
+      mode === "light"
+        ? `[data-brand="${brand}"]`
+        : `[data-brand="${brand}"].dark, .dark [data-brand="${brand}"]`,
+    ) ?? {}
+  );
+}
+
 describe.each(brandNames)("brand %s", (brand) => {
   it("defines every role in light and dark mode", () => {
-    const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
+    const blocks = brandBlocks(brand);
     const light = blocks.get(`[data-brand="${brand}"]`);
     const dark = blocks.get(`[data-brand="${brand}"].dark, .dark [data-brand="${brand}"]`);
     expect(light, "light block").toBeDefined();
@@ -76,7 +93,7 @@ const painted = (value: string) => new Color(value).to("srgb").toGamut({ method:
 
 describe.each(brandNames)("brand %s contrast", (brand) => {
   it.each(["light", "dark"])("%s mode meets WCAG AA", (mode) => {
-    const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
+    const blocks = brandBlocks(brand);
     const selector =
       mode === "light"
         ? `[data-brand="${brand}"]`
@@ -102,7 +119,7 @@ describe.each(brandNames)("brand %s contrast", (brand) => {
 // Composite translucent values over the surface below.
 describe.each(brandNames)("brand %s indicators", (brand) => {
   it.each(["light", "dark"])("%s mode reaches 3:1", (mode) => {
-    const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
+    const blocks = brandBlocks(brand);
     const selector =
       mode === "light"
         ? `[data-brand="${brand}"]`
@@ -173,16 +190,10 @@ describe("ruled list", () => {
   const mixDark = pct(css, /\.dark [^{]*\{[^}]*--ruled-muted-mix: (\d+)%/);
   const hover = pct(focusCss, /--wash-hover: (\d+)%/);
 
-  it.each(brandNames.flatMap((b) => ["light", "dark"].map((m) => [b, m])))(
+  it.each(brandModes)(
     "%s %s keeps the washed-row description at 4.5:1 and selected a step above hover",
     (brand, mode) => {
-      const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
-      const vars =
-        blocks.get(
-          mode === "light"
-            ? `[data-brand="${brand}"]`
-            : `[data-brand="${brand}"].dark, .dark [data-brand="${brand}"]`,
-        ) ?? {};
+      const vars = brandVariables(brand, mode);
       const fg = painted(vars["--foreground"]);
       const primary = painted(vars["--primary"]);
       const text = painted(vars["--muted-foreground"]).mix(
@@ -230,51 +241,42 @@ describe("primary tone", () => {
   expect(shares.length).toBe(2);
   const fill = Number(focusCss.match(/var\(--input\) (\d+)%, transparent/)![1]) / 100;
 
-  it.each(brandNames.flatMap((b) => ["light", "dark"].map((m) => [b, m])))(
-    "%s %s reaches 4.5:1 text and 3:1 border",
-    (brand, mode) => {
-      const blocks = parseBlocks(readFileSync(path.join(root, `dist/brands/${brand}.css`), "utf8"));
-      const vars =
-        blocks.get(
-          mode === "light"
-            ? `[data-brand="${brand}"]`
-            : `[data-brand="${brand}"].dark, .dark [data-brand="${brand}"]`,
-        ) ?? {};
-      const primary = painted(vars["--primary"]);
-      const hover = painted(vars["--foreground"]).mix(primary, hoverShare, { space: "srgb" });
-      const label = painted(vars["--primary-foreground"]);
-      expect(hover.contrast(label, "WCAG21"), "Filled action hover").toBeGreaterThanOrEqual(4.5);
-      const text = painted(vars["--primary-text"]);
-      const failures: string[] = [];
-      for (const surface of ["background", "card"]) {
-        const under = painted(vars[`--${surface}`]);
-        let rest = painted(vars["--background"]);
-        if (mode === "dark") {
-          const input = painted(vars["--input"]);
-          const opaque = input.clone();
-          opaque.alpha = 1;
-          rest = under.mix(opaque, input.alpha * fill, { space: "srgb" });
-        }
-        const field = mode === "dark" ? rest : under;
-        const placeholder = field.contrast(painted(vars["--muted-foreground"]), "WCAG21");
-        if (placeholder < 4.5) failures.push(`${surface} placeholder ${placeholder.toFixed(2)}:1`);
-        const fills: [string, Color][] = [
-          ["rest", rest],
-          ...shares.map((s): [string, Color] => [
-            `hover-${s * 100}`,
-            rest.mix(primary, s, { space: "srgb" }),
-          ]),
-        ];
-        for (const [name, bg] of fills) {
-          const ratio = bg.contrast(text, "WCAG21");
-          if (ratio < 4.5) failures.push(`${surface}/${name} text ${ratio.toFixed(2)}:1`);
-        }
-        const border = under.contrast(primary, "WCAG21");
-        if (border < 3) failures.push(`${surface} border ${border.toFixed(2)}:1`);
+  it.each(brandModes)("%s %s reaches 4.5:1 text and 3:1 border", (brand, mode) => {
+    const vars = brandVariables(brand, mode);
+    const primary = painted(vars["--primary"]);
+    const hover = painted(vars["--foreground"]).mix(primary, hoverShare, { space: "srgb" });
+    const label = painted(vars["--primary-foreground"]);
+    expect(hover.contrast(label, "WCAG21"), "Filled action hover").toBeGreaterThanOrEqual(4.5);
+    const text = painted(vars["--primary-text"]);
+    const failures: string[] = [];
+    for (const surface of ["background", "card"]) {
+      const under = painted(vars[`--${surface}`]);
+      let rest = painted(vars["--background"]);
+      if (mode === "dark") {
+        const input = painted(vars["--input"]);
+        const opaque = input.clone();
+        opaque.alpha = 1;
+        rest = under.mix(opaque, input.alpha * fill, { space: "srgb" });
       }
-      expect(failures).toEqual([]);
-    },
-  );
+      const field = mode === "dark" ? rest : under;
+      const placeholder = field.contrast(painted(vars["--muted-foreground"]), "WCAG21");
+      if (placeholder < 4.5) failures.push(`${surface} placeholder ${placeholder.toFixed(2)}:1`);
+      const fills: [string, Color][] = [
+        ["rest", rest],
+        ...shares.map((s): [string, Color] => [
+          `hover-${s * 100}`,
+          rest.mix(primary, s, { space: "srgb" }),
+        ]),
+      ];
+      for (const [name, bg] of fills) {
+        const ratio = bg.contrast(text, "WCAG21");
+        if (ratio < 4.5) failures.push(`${surface}/${name} text ${ratio.toFixed(2)}:1`);
+      }
+      const border = under.contrast(primary, "WCAG21");
+      if (border < 3) failures.push(`${surface} border ${border.toFixed(2)}:1`);
+    }
+    expect(failures).toEqual([]);
+  });
 });
 
 // A consumer with a local theme must be able to import either sheet in isolation.

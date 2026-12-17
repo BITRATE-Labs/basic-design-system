@@ -52,6 +52,22 @@ it("maps typed imports to the same declarations under legacy Node resolution", (
   }
 });
 
+function expectControlImports(body: string, controls: string[]) {
+  for (const [, dependency] of body.matchAll(/from "([^"]+)"/g)) {
+    if (dependency.startsWith(".")) {
+      expect(dependency).toMatch(/^\.\/[\w-]+\.js$/);
+      expect(controls).toContain(dependency.slice(2, -3) + ".tsx");
+    } else {
+      const peer = dependency
+        .split("/")
+        .slice(0, dependency.startsWith("@") ? 2 : 1)
+        .join("/");
+      expect(pkg.peerDependencies[peer], dependency).toBeTruthy();
+      expect(pkg.peerDependenciesMeta[peer]?.optional, dependency).toBe(true);
+    }
+  }
+}
+
 it("resolves each registry control and its types without the app's source aliases", () => {
   const controls = readdirSync("src/components/ui").filter((file) => file.endsWith(".tsx"));
   const registry = JSON.parse(read("registry.json"));
@@ -67,19 +83,7 @@ it("resolves each registry control and its types without the app's source aliase
     expect(js.startsWith('"use client"'), name).toBe(read(file).startsWith('"use client"'));
     for (const body of [js, declaration]) {
       expect(body, name).not.toMatch(/["']@\/|node_modules[\\/]/);
-      for (const [, dependency] of body.matchAll(/from "([^"]+)"/g)) {
-        if (dependency.startsWith(".")) {
-          expect(dependency).toMatch(/^\.\/[\w-]+\.js$/);
-          expect(controls).toContain(dependency.slice(2, -3) + ".tsx");
-        } else {
-          const peer = dependency
-            .split("/")
-            .slice(0, dependency.startsWith("@") ? 2 : 1)
-            .join("/");
-          expect(pkg.peerDependencies[peer], dependency).toBeTruthy();
-          expect(pkg.peerDependenciesMeta[peer]?.optional, dependency).toBe(true);
-        }
-      }
+      expectControlImports(body, controls);
     }
   }
 });
