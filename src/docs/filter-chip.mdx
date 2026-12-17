@@ -23,9 +23,31 @@ The applied-filter row above results: one chip per filter, each removed with one
 - Focus moves to the next remaining chip or the previous one. If removing a category also removes its subcategory, focus skips both. Use stable keys for the chips. A delayed update leaves focus alone if the user has moved to another control.
 - When no chips remain, focus moves to `emptyFocusRef` (for example, a results heading with `tabIndex={-1}`), then falls back to Clear all or the row itself. Clear all sends focus to `emptyFocusRef` or the row.
 - The status region says "Like new filter removed", or "All filters cleared". The product announces the new result count itself, if it wants to.
-- A long label truncates inside the row's width; the accessible name keeps the whole label.
-- It sizes like any sm Button: 28px in stock brands, 36px in perkcord (Perkcord's `min-h-9`), with the 44px hit area on coarse pointers and the solid focus outline.
+- The styled chip truncates long labels and keeps the full accessible name.
+- The styled chip uses the small button size. With `data-bl-touch="size"` on the row, each button takes up at least 44 by 44 pixels on touch devices.
 
-## Differences from Perkcord
+## Using native buttons
 
-Perkcord draws a rounded pill with a round close badge below 1024px and plain underlined text above it. Here every width gets the same compact chip with the system's control radius, so it reads as a control you can remove rather than a status pill. Perkcord has no Backspace or Delete, leaves focus on the page body after a removal and announces only that results are loading; the keys, the focus move and the removal message are added here.
+For an existing toolbar, import `FilterChipGroup`, `useFilterChip` and `useClearFilters` from `@bitrate-labs/design-system/ui/filter-chip-group`. This entry needs only React. It shares keyboard removal, focus and announcements with the styled controls.
+
+Keep `FilterChipGroup` mounted. Give each removable filter a stable key and render each button in its own component. Keep `data-slot` and the event handlers returned by the hooks so the group can find the remaining buttons. The status message needs the `sr-only` utility.
+
+```tsx
+function AppliedFilter({ label, onRemove }: { label: string; onRemove: () => void }) {
+  const chip = useFilterChip(label, onRemove);
+  return (
+    <button type="button" {...chip}>
+      {label}
+    </button>
+  );
+}
+
+function ClearFilters({ onClear }: { onClear: () => void }) {
+  const clear = useClearFilters(onClear);
+  return (
+    <button type="button" {...clear}>
+      Clear all
+    </button>
+  );
+}
+```

@@ -83,6 +83,30 @@ Use `lg` for primary actions and fields, `md` for regular actions and the compac
 
 Both sheets define only `--bl-*` properties. The palette includes both modes. The app decides when to switch and which tenant colours to override. The foundations respect reduced motion. In JavaScript, use `scales["--control-lg"]` from `@bitrate-labs/design-system/tokens` for the same value. Use CSS duration variables for animations so changes to motion preferences take effect.
 
+### Touch targets in a row
+
+When actions sit close together, an invisible hit area can cover the edge of a neighbouring button. Import `@bitrate-labs/design-system/touch.css` once if your app owns its styles. The full `theme.css` already includes it. Apply the attribute to a wrapping flex or grid row. This gives native links a box that can grow along with buttons.
+
+```css
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bl-control-gap, 0.5rem);
+}
+```
+
+```html
+<div data-bl-touch="size" class="actions">
+  <a href="/drafts">Cancel</a>
+  <button>Save</button>
+</div>
+```
+
+- Use `size` for filters, form actions and dialog footers. Each direct button, link or input gets at least 44 × 44 CSS pixels. An InputGroup can carry the attribute itself or sit directly inside the row. The direct InputGroupInput and the InputGroupButton inside its addon get separate targets.
+- Use `space` for a wrapping flex or grid of stock Buttons when the difference in visible sizes matters. The gap leaves room for each target to extend past the button. The smallest supported side is 1.5rem. Leave room around the row for those extensions (10px at the default text size). For clipped rows, smaller artwork or controls with their own `::after`, use `size`.
+
+The layout uses `--bl-target-touch` and `--bl-control-gap` from the foundations. The rules apply when any pointer is coarse, including on touchscreen laptops. Mouse-only layouts keep their normal sizes and gaps. See **Components / Button / Sizes**, **Filter chip / Many chips** and **Input group / With buttons**.
+
 ### Shared controls
 
 React 19 products can import individual controls. In a Tailwind v4 application, follow [the theme setup](#tokens) and include `@bitrate-labs/design-system/ui.css` so Tailwind scans the packaged controls.
@@ -91,6 +115,8 @@ React 19 products can import individual controls. In a Tailwind v4 application, 
 import { Button } from "@bitrate-labs/design-system/ui/button";
 import { FilterChip, FilterChips } from "@bitrate-labs/design-system/ui/filter-chip";
 ```
+
+Products with their own buttons can import `FilterChipGroup`, `useFilterChip` and `useClearFilters` from `@bitrate-labs/design-system/ui/filter-chip-group`. This entry only needs React. Use a child component for each button and spread the result of `useFilterChip(label, onRemove)` or `useClearFilters(onClear)` onto a `<button type="button">`. Keep the group mounted when the filters are empty. Its status message uses the `sr-only` utility. Pass `emptyFocusRef` pointing to a persistent heading or search form with `tabIndex={-1}` to receive focus after the last filter disappears.
 
 For a server-rendered list that only needs the container, import `ItemGroup` from `@bitrate-labs/design-system/ui/item-group`. This entry uses React and `cn`. It avoids loading the interactive Item controls and Separator. The existing `ui/item` import and registry copy still include the full family.
 

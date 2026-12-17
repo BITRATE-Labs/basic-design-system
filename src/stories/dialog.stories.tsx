@@ -23,18 +23,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Keep the outer gutter fixed when text grows. The title reserves the close
+// control's width, and a short viewport can scroll all the way to the footer.
+const dialogFrame =
+  "max-h-[calc(100dvh-32px)] max-w-[calc(100%-32px)] auto-rows-max overflow-y-auto";
+const titleWithClose = "pr-[max(1.5rem,var(--bl-target-touch,44px))]";
+
 function BasicDialog() {
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
-      <DialogContent>
+      <DialogContent data-bl-touch="size" className={dialogFrame}>
         <DialogHeader>
-          <DialogTitle>Archive this item?</DialogTitle>
+          <DialogTitle className={titleWithClose}>Archive this item?</DialogTitle>
           <DialogDescription>
             Archived items stay searchable. You can restore them at any time.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter data-bl-touch="size">
           <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
           <Button>Archive</Button>
         </DialogFooter>
@@ -61,26 +67,28 @@ export const WithForm: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger render={<Button />}>Edit details</DialogTrigger>
-      <DialogContent>
-        <form className="grid gap-4" onSubmit={(e) => e.preventDefault()}>
+      <DialogContent data-bl-touch="size" className={dialogFrame}>
+        <form className="grid min-w-0 grid-cols-1 gap-4" onSubmit={(e) => e.preventDefault()}>
           <DialogHeader>
-            <DialogTitle>Edit details</DialogTitle>
+            <DialogTitle className={titleWithClose}>Edit details</DialogTitle>
             <DialogDescription>Changes apply to the sample item only.</DialogDescription>
           </DialogHeader>
           <FieldGroup>
-            <Field>
+            <Field data-bl-touch="size">
               <FieldLabel htmlFor="dialog-title">Title</FieldLabel>
               <Input id="dialog-title" defaultValue="Sample item" />
             </Field>
-            <Field>
+            <Field data-bl-touch="size">
               <FieldLabel htmlFor="dialog-tag">Tag</FieldLabel>
               <Input id="dialog-tag" placeholder="example-tag" />
               <FieldDescription>Lowercase letters and dashes.</FieldDescription>
             </Field>
           </FieldGroup>
-          <DialogFooter>
+          <DialogFooter data-bl-touch="size">
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit">Save changes</Button>
+            <Button type="submit" className="h-auto min-h-8 py-1 whitespace-normal">
+              Save changes
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -102,9 +110,9 @@ export const LongContent: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
-      <DialogContent>
+      <DialogContent data-bl-touch="size" className={dialogFrame}>
         <DialogHeader>
-          <DialogTitle>Sample terms</DialogTitle>
+          <DialogTitle className={titleWithClose}>Sample terms</DialogTitle>
           <DialogDescription>Scroll to read every section.</DialogDescription>
         </DialogHeader>
         <div className="-mx-4 max-h-80 overflow-y-auto px-4">
@@ -114,7 +122,7 @@ export const LongContent: Story = {
             </p>
           ))}
         </div>
-        <DialogFooter>
+        <DialogFooter data-bl-touch="size">
           <DialogClose render={<Button />}>Accept</DialogClose>
         </DialogFooter>
       </DialogContent>

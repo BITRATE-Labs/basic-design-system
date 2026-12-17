@@ -33,8 +33,16 @@ export function checkExports(checker, before, after) {
   }
 
   function preserveKeys(previous, current, name) {
+    // Both declarations share a program. Use the checker's keys directly, since
+    // getProperty treats a symbol key such as Symbol.iterator as a string.
+    const keys = new Set(
+      current
+        ?.getNonNullableType()
+        .getProperties()
+        .map((key) => key.escapedName),
+    );
     for (const key of previous.getNonNullableType().getProperties()) {
-      assert.ok(current?.getNonNullableType().getProperty(key.name), `Removed ${name}.${key.name}`);
+      assert.ok(keys.has(key.escapedName), `Removed ${name}.${key.name}`);
     }
   }
 

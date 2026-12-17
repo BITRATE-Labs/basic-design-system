@@ -1,6 +1,6 @@
 {
   "name": "@bitrate-labs/design-system",
-  "version": "0.3.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Shared design tokens, shadcn/ui components on Base UI and one Storybook.",
   "license": "MIT",
@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "theme/ui.css",
+    "tokens/css/touch.css",
     "eslint",
     "src/components/ui",
     "src/components/ui-sdk",
@@ -33,6 +34,7 @@
       "default": "./dist/tokens.js"
     },
     "./theme.css": "./dist/theme.css",
+    "./touch.css": "./tokens/css/touch.css",
     "./brands/*.css": "./dist/brands/*.css",
     "./brands/*": {
       "types": "./dist/brands/*.d.ts",

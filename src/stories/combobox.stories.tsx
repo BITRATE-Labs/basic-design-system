@@ -49,7 +49,7 @@ function ItemCombobox({
         aria-label="Item"
         disabled={disabled}
         showClear={showClear}
-        className="w-64"
+        className="w-64 max-w-full"
       />
       <ItemList />
     </Combobox>
@@ -61,7 +61,7 @@ const meta = {
   component: ItemCombobox,
   decorators: [
     (Story) => (
-      <div className="min-h-80">
+      <div data-bl-touch="size" className="min-h-80">
         <Story />
       </div>
     ),

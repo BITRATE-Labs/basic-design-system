@@ -58,7 +58,7 @@ export const InlineAddons: Story = {
 export const WithButtons: Story = {
   render: () => (
     <>
-      <InputGroup>
+      <InputGroup data-bl-touch="size">
         <InputGroupInput readOnly defaultValue="https://example.com/s/sample" aria-label="Link" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton size="icon-xs" aria-label="Copy link">
@@ -66,9 +66,9 @@ export const WithButtons: Story = {
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup>
-        <InputGroupInput placeholder="name@example.com" aria-label="Email" />
-        <InputGroupAddon align="inline-end">
+      <InputGroup data-bl-touch="size" className="h-auto flex-wrap">
+        <InputGroupInput className="basis-[11rem]" placeholder="Email" aria-label="Email" />
+        <InputGroupAddon className="ms-auto" align="inline-end">
           <InputGroupButton variant="secondary">Subscribe</InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
